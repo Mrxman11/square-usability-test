@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen gallery</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/tokens.css">
+<link rel="stylesheet" href="core/site.css">
+<script src="core/icons.js"></script>
+<script src="core/engine.js"></script>
+<script src="prototypes/registry.js"></script>
+</head>
+<body class="site">
+<header class="site-top"><a href="index.html" class="brand">Usability tests</a><span class="crumb">Screen gallery</span></header>
+<main class="band">
+  <h1 class="h1">Screen gallery</h1>
+  <p class="lead">Every screen of a prototype, as participants see it. Use it to review a new iteration before you send the test link out. Click a screen to try it.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0 24px" id="protoTabs"></div>
+  <div id="grid" class="gal"></div>
+</main>
+<script>
+{
+  const params = new URLSearchParams(location.search);
+  const only = params.get('s');
+  const pid = params.get('p') || Object.keys(PROTOTYPES)[0];
+  const tabs = document.getElementById('protoTabs');
+  Object.entries(PROTOTYPES).forEach(([id, p]) => {
+    const a = document.createElement('a'); a.href = '?p=' + id; a.className = 'chip' + (id === pid ? ' on' : ''); a.textContent = p.title; tabs.appendChild(a);
+  });
+  loadPrototype(pid).then(def => {
+    const grid = document.getElementById('grid');
+    const ids = only ? [only] : Object.keys(def.screens);
+    for (const id of ids){
+      const cell = document.createElement('figure'); cell.className = 'gal-cell';
+      const cap = document.createElement('figcaption'); cap.textContent = def.screens[id].name || id;
+      const host = document.createElement('div'); host.className = 'gal-host';
+      host.style.aspectRatio = def.device.w + '/' + def.device.h;
+      cell.appendChild(cap); cell.appendChild(host); grid.appendChild(cell);
+      if (def.device.kind === 'tablet') cell.classList.add('wide');
+      const state = def.galleryState ? def.galleryState(id) : undefined;
+      new Player(host, def, {start:id, state, interactive: !only ? true : true});
+    }
+    document.body.dataset.ready = '1';
+  });
+}
+</script>
+</body>
+</html>

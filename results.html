@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test results</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/tokens.css">
+<link rel="stylesheet" href="core/site.css">
+<script src="config.js"></script>
+<script src="core/icons.js"></script>
+<script src="core/engine.js"></script>
+<script src="prototypes/registry.js"></script>
+<script src="studies/registry.js"></script>
+</head>
+<body class="site">
+<header class="site-top"><a href="index.html" class="brand">Usability tests</a><span class="crumb">Results</span></header>
+<main class="band">
+  <h1 class="h1" id="headline">Results</h1>
+  <p class="lead" id="sub">Load your sessions from the Google Sheet, or open results files that participants downloaded.</p>
+
+  <div class="panel" style="margin-top:20px" id="loader">
+    <div class="toolbar">
+      <input type="text" id="key" placeholder="Results password (RESULTS_KEY in Code.gs)" style="max-width:340px" autocomplete="off">
+      <button class="btnx p" id="load">Load from Google Sheet</button>
+      <label class="btnx s" style="cursor:pointer">Open results files<input type="file" id="files" accept=".json,application/json" multiple hidden></label>
+      <span class="small muted" id="status"></span>
+    </div>
+  </div>
+
+  <div id="out" hidden>
+    <div class="toolbar" style="margin-top:24px">
+      <select id="fStudy" aria-label="Study"></select>
+      <select id="fVersion" aria-label="Version"></select>
+      <label class="small"><input type="checkbox" id="fDone" checked> Finished sessions only</label>
+      <span style="flex:1"></span>
+      <button class="btnx s" id="refresh">Refresh</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="sec-title"><h2 class="h2">Tasks</h2><button class="btnx q" data-csv="tasks">Download CSV</button></div>
+    <p class="small muted" style="margin:-4px 0 12px">Success = reached the goal screen (and, for the register order, with the right items). Answer correct = the after-task question. Sure &amp; wrong = confidence 6–7 but a wrong answer.</p>
+    <div class="scroll-x"><table class="tbl" id="tTasks"></table></div>
+
+    <div class="sec-title"><h2 class="h2">Heatmap and click-through</h2>
+      <div class="toolbar"><select id="hScreen" aria-label="Screen"></select><select id="hTask" aria-label="Task"></select><select id="hMode" aria-label="Clicks"><option value="all">All taps</option><option value="miss">Misclicks only</option><option value="first">First tap per visit</option></select></div></div>
+    <div class="heat-wrap">
+      <div><div class="heat-host" id="heat"></div>
+        <div class="legend"><span><i style="background:#1a1a1a"></i>Tap on something that works</span><span><i style="background:#c77700"></i>Tap on something not built yet</span><span><i style="background:#cc2a1d"></i>Misclick (nothing there)</span></div></div>
+      <div><div class="kpis" id="hKpis" style="margin-top:0"></div>
+        <div class="sec-title" style="margin-top:8px"><h3 class="h2" style="font-size:18px">Click-through by element</h3><button class="btnx q" data-csv="ctr">CSV</button></div>
+        <div class="scroll-x"><table class="tbl" id="tCtr"></table></div></div>
+    </div>
+
+    <div class="sec-title"><h2 class="h2">Paths people took</h2><button class="btnx q" data-csv="paths">CSV</button></div>
+    <div class="scroll-x"><table class="tbl" id="tPaths"></table></div>
+
+    <div class="sec-title"><h2 class="h2">Answers</h2><button class="btnx q" data-csv="answers">CSV</button></div>
+    <div id="answers"></div>
+
+    <div class="sec-title"><h2 class="h2">In their own words</h2></div>
+    <div id="texts"></div>
+
+    <div class="sec-title"><h2 class="h2">Sessions</h2><button class="btnx q" data-csv="sessions">CSV</button></div>
+    <div class="scroll-x"><table class="tbl" id="tSessions"></table></div>
+  </div>
+</main>
+<script src="core/results.js"></script>
+</body>
+</html>

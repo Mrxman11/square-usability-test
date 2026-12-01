@@ -1,0 +1,97 @@
+/* Square Team app (phone) — Time & Ownership components. Sizes match the Figma components. */
+.teams .sb{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px}
+.teams .sb .tm{font:600 17px/22px var(--font-ios);color:#1a1a1a;display:flex;align-items:center;gap:4px}
+.teams .tb{height:84px;flex:none;background:#fff;border-top:1px solid #dad8d3}
+.teams .tb .tabs{display:flex;height:58px;padding:0 4px}
+.teams .tab{width:77px;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.teams .tab .ind{width:60px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#5f5e5c}
+.teams .tab.on .ind{background:#ebeae6;color:#1a1a1a}
+.teams .tab .lb{font:400 13px/18px var(--font-ios);color:#5f5e5c}
+.teams .tab.on .lb{font:600 12px/16px var(--font-ios);letter-spacing:.2px;color:#1a1a1a}
+.teams .hdr{height:77px;flex:none;display:flex;align-items:center;padding:17px 12px 12px}
+.teams .hdr .side{width:64px;height:48px;display:flex;align-items:center}
+.teams .hdr .ttl{flex:1;text-align:center}
+.teams .backbtn{width:44px;height:44px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.teams .trow{flex:none;display:flex;align-items:center;padding:17px 16px 4px}
+.teams .trow .ttl{flex:1}
+.teams .content{display:flex;flex-direction:column;gap:24px;padding:12px 16px 24px}
+.teams .content.g20{gap:20px}
+.teams .card{background:var(--surface);border-radius:16px;display:flex;flex-direction:column}
+.teams .grp{padding:8px;gap:4px}
+.teams .lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px}
+.teams .lrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.teams .ico{width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none}
+.teams .sect{display:flex;flex-direction:column;gap:8px}
+.teams .kv{display:flex;align-items:center;padding:10px 12px}
+.teams .kv>:first-child{flex:1}
+.teams .hero{padding:20px;gap:16px}
+.teams .hero .top{display:flex;align-items:center;gap:8px}
+.teams .hero .top .lbl{flex:1}
+.teams .hero .tb2{display:flex;flex-direction:column;gap:2px}
+.teams .hero .stats{display:flex;gap:12px;padding-top:16px;border-top:1px solid var(--border)}
+.teams .hero .stats>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.teams .line-mine{box-shadow:inset 0 0 0 2px var(--mine)}
+.teams .line-open{border:1.5px dashed var(--open)}
+.teams .line-req{border:2px dashed var(--mine)}
+.teams .line-border{border:1px solid var(--border)}
+/* tags */
+.teams .tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;flex:none}
+.teams .tag-you{background:var(--mine);color:var(--inv)}
+.teams .tag-open{border:1.5px dashed var(--open);color:var(--ink);padding:1px 7px}
+.teams .tag-req{border:1.5px dashed var(--ink);background:#fff;color:var(--ink);padding:2px 8px}
+/* buttons */
+.teams .btn{height:52px;border-radius:12px;padding:0 24px;display:flex;align-items:center;justify-content:center;font:600 15px/22px var(--font);white-space:nowrap}
+.teams .btn-p{background:var(--act);color:var(--inv)}
+.teams .btn-s{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+.teams .btn-d{background:var(--subtle);color:var(--disabled);padding:0 16px}
+.teams .acts{display:flex;gap:8px}.teams .acts>*{flex:1}
+.teams .abar{flex:none;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+/* time clock hero */
+.teams .tch{border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.teams .tch .top{display:flex;align-items:center;justify-content:space-between}
+.teams .tch .st{display:flex;align-items:center;gap:8px}
+.teams .tch .times{display:flex;justify-content:space-between;align-items:center}
+.teams .tch .bar{display:flex;height:8px}
+.teams .tch .bar i{display:block;height:8px}
+.teams .live-dot{width:8px;height:8px;border-radius:99px;background:#fff;flex:none}
+/* state card */
+.teams .sc{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column}
+.teams .sc .r{display:flex;align-items:center;gap:12px}
+.teams .sc .av{width:40px;height:40px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.teams .sc .av.open{background:transparent;border:1.5px dashed var(--open);color:var(--open)}
+.teams .sc .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.teams .sc .nm{display:flex;align-items:center;gap:6px}
+.teams .sc .claim{height:40px;padding:0 16px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;font:600 15px/22px var(--font)}
+/* timeline row */
+.teams .tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px}
+.teams .tl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+/* week strip */
+.teams .wk{display:flex;gap:4px}
+.teams .wd{flex:1;height:60px;border-radius:12px;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.teams .wd.sel{background:var(--surface)}
+.teams .wd .mk{width:18px;height:4px;border-radius:999px;flex:none}
+.teams .wd .mk.mine{background:var(--mine)}
+.teams .wd .mk.open{border:1px dashed var(--open)}
+/* segmented */
+.teams .seg{display:flex;padding:3px;border-radius:12px;background:var(--subtle);height:42px}
+.teams .seg>div{height:36px;padding:0 14px;border-radius:9px;display:flex;align-items:center}
+.teams .seg .on{background:var(--surface)}
+/* next card */
+.teams .nxt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--plan-bg);height:80px}
+.teams .nxt .dchip{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--plan-fg);flex:none}
+.teams .nxt .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+/* misc */
+.teams .bellbtn{width:44px;height:44px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.teams .badge{position:absolute;left:24px;top:-2px;background:var(--act);color:var(--inv);border-radius:999px;padding:1px 5px}
+.teams .stline{display:flex;align-items:center;gap:8px}
+.teams .sel-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+.teams .sel-row.on{background:var(--subtle);box-shadow:none}
+.teams .sel-row .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.teams .notice{padding:16px;gap:12px}
+.teams .notice .hd{display:flex;gap:12px}
+.teams .notice .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.teams .notice .when{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.teams .unread{width:8px;height:8px;border-radius:99px;background:var(--ink)}
+.teams .mini{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:12px;background:var(--plan-bg);border:1.5px dashed var(--open)}
+.teams .mini .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.teams .field{padding:14px;border-radius:16px;background:#fff;border:1px solid var(--border)}

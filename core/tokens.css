@@ -1,0 +1,47 @@
+/* Time & Ownership design tokens — values resolved from the Figma variables (T&O / Color, T&O / Shape) */
+:root{
+  --canvas:#f4f5f7; --surface:#ffffff; --subtle:#e6e8ec; --border:#d5d8dd; --divider:#e2e4e8;
+  --ink:#1a1a1a; --sec:#5c6068; --inv:#ffffff; --disabled:#8f9399;
+  --act:#1a1a1a; --act2:#ffffff;
+  --past-fg:#6b6f76; --past-bar:#8f9399;
+  --plan-bg:#eceafb; --plan-fg:#352ab2;
+  --up-fg:#0050c2;
+  --soon-bg:#e8f1ff; --soon-fg:#0050c2;
+  --now-solid:#006aff; --now-bg:#d6e6ff; --now-fg:#003d99; --now-bar:#006aff; --now-track:#b0cbf4;
+  --late-bg:#fff1d6; --late-fg:#7a4b00; --late-bar:#c77700;
+  --mine:#1a1a1a; --open:#5c6068;
+  --done-icon:#3fca4b; --done-fg:#1b6b26;
+  --err-bg:#fdecea; --err-fg:#8f1d14; --err-icon:#cc2a1d;
+  --r-btn:12px; --r-card:16px; --r-row:12px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-ios:'DM Sans','Inter',system-ui,sans-serif;
+}
+/* Type styles (T&O text styles) */
+.t-display{font:700 52px/56px var(--font);letter-spacing:-1px}
+.t-title{font:700 24px/30px var(--font);letter-spacing:-.3px}
+.t-heading{font:600 18px/24px var(--font)}
+.t-stat{font:700 20px/26px var(--font);letter-spacing:-.2px}
+.t-body{font:400 15px/22px var(--font)}
+.t-bodys{font:600 15px/22px var(--font)}
+.t-caption{font:400 13px/18px var(--font)}
+.t-label{font:600 12px/16px var(--font);letter-spacing:.4px}
+.t-tag{font:700 11px/16px var(--font);letter-spacing:.2px}
+.t-medium{font:500 17px/24px var(--font)}
+
+/* ---------- Prototype screen base (shared by all prototypes) ---------- */
+.scr{position:relative;overflow:hidden;background:var(--canvas);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.scr *{box-sizing:border-box}
+.scr [data-go],.scr [data-act],.scr [data-back],.scr [data-dead]{cursor:pointer}
+.scr .scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scr .scroll::-webkit-scrollbar{display:none}
+.scr.tall .scroll{overflow:visible;flex:none}
+.scr.tall{overflow:visible}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1 1 auto;min-width:0}
+.nowrap{white-space:nowrap}
+.center{text-align:center}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-ink{color:var(--ink)}.c-sec{color:var(--sec)}.c-inv{color:var(--inv)}.c-dis{color:var(--disabled)}
+.c-past{color:var(--past-fg)}.c-plan{color:var(--plan-fg)}.c-up{color:var(--up-fg)}.c-soon{color:var(--soon-fg)}.c-now{color:var(--now-fg)}.c-late{color:var(--late-fg)}.c-done{color:var(--done-fg)}.c-err{color:var(--err-fg)}
+svg.ic{display:block;flex:none}

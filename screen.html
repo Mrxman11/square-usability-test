@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single screen</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/tokens.css">
+<link rel="stylesheet" href="core/site.css">
+<script src="core/icons.js"></script>
+<script src="core/engine.js"></script>
+<script src="prototypes/registry.js"></script>
+<style>body{margin:0;background:#fff}.pstage{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div id="host"></div>
+<script>
+{
+  // Renders one screen at 100% size: screen.html?p=teams&s=B  (add &tall=1 to show full scroll height)
+  const q = new URLSearchParams(location.search);
+  loadPrototype(q.get('p') || 'teams').then(def => {
+    const host = document.getElementById('host');
+    const id = q.get('s') || def.start;
+    const p = new Player(host, def, {start:id, fit:false, passive:true, tall: q.get('tall') === '1', state: def.galleryState ? def.galleryState(id) : undefined});
+    p.stage.style.width = def.device.w + 'px'; p.stage.style.height = q.get('tall') === '1' ? 'auto' : def.device.h + 'px';
+    if (q.get('tall') === '1') { p.stage.style.overflow = 'visible'; p.dev.style.position = 'relative'; }
+    document.body.dataset.ready = '1';
+  });
+}
+</script>
+</body>
+</html>
