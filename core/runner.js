@@ -99,13 +99,25 @@
           time_ms: time, clicks: m.clicks, misclicks: m.misclicks, dead_clicks: m.dead, backs: m.backs, screens_visited: m.path.length, path: m.path.join(' > '),
           first_click_target: m.first ? m.first.target : '', first_click_hit: m.first ? m.first.hit : '', first_click_ms: m.first ? m.first.ms : '',
           optimal_steps: task.optimal || '', extra_steps: task.optimal ? Math.max(0, steps - task.optimal) : ''});
-        bar.innerHTML = `<div class="tk"><div class="n">${kick}</div><div class="p">${outcome === 'gave_up' ? 'Task skipped' : 'Task finished'}</div></div>`;
-        setTimeout(async () => {
+        const proceed = async () => {
           if (task.mode === 'glance'){ const hide = document.createElement('div'); hide.className = 'glance-hide'; hide.textContent = 'Screen hidden'; $('.stagewrap').appendChild(hide); }
           if (task.questions && task.questions.length) await ask(task.questions, {kick, title: task.qTitle || 'A few quick questions', prefix: task.id + '_'});
           const h = document.querySelector('.glance-hide'); if (h) h.remove();
           player.destroy(); resolve();
-        }, outcome === 'success' ? 650 : 50);
+        };
+        // Pause on the final screen when the task ended by itself, so people can read what happened before the questions.
+        const reviewMs = task.reviewMs != null ? task.reviewMs : (CFG.REVIEW_MS != null ? CFG.REVIEW_MS : 4000);
+        if (isNav && m.autoEnded && reviewMs > 0){
+          let left = Math.ceil(reviewMs / 1000);
+          const shownAt = performance.now();
+          bar.innerHTML = `<div class="tk"><div class="n">${kick} · Task complete</div><div class="p">Take a moment to look at the screen</div></div><div class="acts"><button class="btnx p" id="cont" disabled>Continue in ${left}</button></div>`;
+          const btn = $('#cont');
+          const iv = setInterval(() => { left--; if (left > 0) btn.textContent = 'Continue in ' + left; else { clearInterval(iv); btn.disabled = false; btn.textContent = 'Continue to questions'; } }, 1000);
+          btn.onclick = () => { btn.onclick = null; clearInterval(iv); Tracker.row('event', {type: 'review_end', screen: player.screenId, extra: {review_ms: Math.round(performance.now() - shownAt)}}); bar.innerHTML = `<div class="tk"><div class="n">${kick}</div><div class="p">Task finished</div></div>`; proceed(); };
+        } else {
+          bar.innerHTML = `<div class="tk"><div class="n">${kick}</div><div class="p">${outcome === 'gave_up' ? 'Task skipped' : 'Task finished'}</div></div>`;
+          setTimeout(proceed, 50);
+        }
       };
       const onEvent = (type, d) => {
         if (m.ended && type !== 'screen_exit') return;
@@ -125,7 +137,7 @@
         if (s.screens && s.screens.includes(id)){
           m.reached = true;
           if (s.check) m.correct = !!s.check(state, id);
-          if (task.autoEnd !== false && task.mode !== 'glance') setTimeout(() => { toast('Task complete'); end('success'); }, 450);
+          if (task.autoEnd !== false && task.mode !== 'glance') setTimeout(() => { m.autoEnded = true; toast('Task complete'); end('success'); }, 450);
         }
       };
       const stateOpts = task.scenario ? {scenario: task.scenario} : {};

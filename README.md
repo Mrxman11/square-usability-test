@@ -85,6 +85,8 @@ Open `results.html`, enter your results password and click **Load from Google Sh
 | Colors and type | `core/tokens.css` (values from your Figma variables) |
 | Sheet URL, consent name, glance length | `config.js` |
 
+**Pause after a task.** When someone reaches a task's goal screen, the screen stays up with a "Continue in 4…" button before the questions, so they can read what happened. Change the length for every task by adding `REVIEW_MS: 6000` to `config.js`, or for one task with `reviewMs: 6000` in its study file (`0` turns it off).
+
 **Every time you change a design or a task, change `version`** at the top of the study file (`'v1'` → `'v2'`). Results are tagged with it, so you can compare iterations on the results page.
 
 `gallery.html` shows every screen of a prototype side by side. Use it to review a new iteration before sending links.
