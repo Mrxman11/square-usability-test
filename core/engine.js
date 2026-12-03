@@ -124,7 +124,8 @@
       if (info.hit && !info.dead) info.dest = hit.dataset.go || (hit.dataset.back != null ? 'BACK' : 'act:' + hit.dataset.act);
       if (hit && /^(INPUT|TEXTAREA)$/.test(hit.tagName)) { info.target = hit.getAttribute('aria-label') || 'field'; this.emit('click', info); return; }
       this.emit('click', info);
-      if (!info.hit || info.dead) return;
+      if (info.hit && info.dead) { this.unavailable(info.target); return; }
+      if (!info.hit) return;
       e.preventDefault(); e.stopPropagation();
       if (hit.dataset.go) this.go(hit.dataset.go, 'link');
       else if (hit.dataset.back != null) this.back();
@@ -135,7 +136,24 @@
         if (next) this.go(next, 'action'); else if (next !== false) this.render(true);
       }
     }
-    destroy(){ this.clearTimers(); if (this.ro) this.ro.disconnect(); this.scr.removeEventListener('click', this._onClick, true); this.stage.remove(); }
+    // Tapping something the prototype doesn't include shows a short note instead of doing nothing.
+    // Set `unavailable: false` on a prototype to turn it off, or list target ids in `unavailable.skip`
+    // (for designed disabled states, or the item that's already selected).
+    unavailable(id){
+      const cfg = this.def.unavailable;
+      if (cfg === false || (cfg && (cfg.skip || []).includes(id))) return;
+      let el = this.dev.querySelector('.unavail');
+      if (!el){
+        el = document.createElement('div'); el.className = 'unavail'; el.setAttribute('role', 'status');
+        el.innerHTML = '<div class="ua-card"><div class="ua-ic">i</div><div class="ua-tx"><div class="ua-t">This feature isn’t available right now</div><div class="ua-s">It isn’t part of this prototype. Try something else.</div></div></div>';
+        el.addEventListener('click', ev => { ev.stopPropagation(); el.classList.remove('show'); });
+        this.dev.appendChild(el);
+      }
+      el.style.bottom = ((cfg && cfg.bottom) || 104) + 'px';
+      el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+      clearTimeout(this._uaT); this._uaT = setTimeout(() => el.classList.remove('show'), (cfg && cfg.ms) || 2000);
+    }
+    destroy(){ clearTimeout(this._uaT); this.clearTimers(); if (this.ro) this.ro.disconnect(); this.scr.removeEventListener('click', this._onClick, true); this.stage.remove(); }
   }
   window.Player = Player;
 })();

@@ -191,6 +191,7 @@
   Proto.register('teams', {
     name: 'Square Team app (phone)',
     device: {w:393, h:852, kind:'phone'},
+    unavailable: {bottom: 100, skip: ['disabled-btn', 'seg-everyone']},
     cls: 'teams',
     actions: { day: (st, day, ctx) => { if (ctx.player._sched) ctx.player._sched.goDay(day, true); return false; } },
     start: HUB,

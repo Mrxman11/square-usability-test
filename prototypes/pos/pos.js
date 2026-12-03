@@ -219,6 +219,7 @@
   Proto.register('pos', {
     name: 'Square Register (POS)',
     device: {w:1280, h:720, kind:'tablet'},
+    unavailable: {bottom: 92, skip: ['tab-checkout', 'charge-empty']},
     cls: 'pos',
     heatmap: 'xy',
     start: 'login',

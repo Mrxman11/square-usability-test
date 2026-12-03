@@ -122,3 +122,6 @@ fonts/          Inter and DM Sans (self-hosted)
 - The screens are rebuilt in code from your Figma file, so they don't update when Figma changes. Change the matching file above (or ask Claude to update it from Figma).
 - The register test uses John Doe / Cafe Workplace data that matches the phone. The "POS Screens V3" page in Figma still shows the older data.
 - Nothing personal is collected: no names, emails, camera or microphone. The participant code is random unless you set `pid`.
+
+### "Not available" note
+Tapping something the prototype doesn't include (anything marked `data-dead`) shows a short note at the bottom of the screen for 2 seconds: "This feature isn't available right now." The tap still counts as a dead click in the data. Set `unavailable: false` in a prototype's definition to turn it off, change `bottom`/`ms` there, or list ids in `skip` for designed disabled states (e.g. the disabled Clock in button) and already-selected items.
