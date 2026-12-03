@@ -11,7 +11,7 @@
   --late-bg:#fff1d6; --late-fg:#7a4b00; --late-bar:#c77700;
   --mine:#1a1a1a; --open:#5c6068;
   --done-icon:#3fca4b; --done-fg:#1b6b26;
-  --err-bg:#fdecea; --err-fg:#8f1d14; --err-icon:#cc2a1d;
+  --err-bg:#fdecea; --err-fg:#8f1d14; --err-icon:#cc2a1d; --err-solid:#cc0023;
   --r-btn:12px; --r-card:16px; --r-row:12px;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-ios:'DM Sans','Inter',system-ui,sans-serif;

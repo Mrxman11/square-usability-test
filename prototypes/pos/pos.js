@@ -119,7 +119,7 @@
   S.payment = {name:'Payment', render: s => {
     const z = sums(s.cart), dec = s.pay.status === 'declined';
     const amount = dec ?
-      `<div class="amount" style="background:var(--err-bg)"><div class="st">${Icon('alert',18,'var(--err-icon)')}${sp('CARD DECLINED','label','err')}</div>${t(money(z.total),'display','ink')}${t('Visa •• 4021 was declined. Nothing was charged.','body','err')}${t('Tap, insert or swipe another card, or choose a different way to pay.','body','sec')}</div>` :
+      `<div class="amount" style="background:var(--err-solid)" data-id="declined-banner"><div class="st">${Icon('alert',18,'#fff')}${sp('CARD DECLINED','label','inv')}</div>${t(money(z.total),'display','inv')}${t('Visa •• 4021 was declined. Nothing was charged.','body','inv')}<div style="opacity:.85">${t('Tap, insert or swipe another card, or choose a different way to pay.','body','inv')}</div></div>` :
       `<div class="amount" style="background:var(--now-bg)"><div class="st"><span style="width:8px;height:8px;border-radius:99px;background:var(--now-bar)"></span>${sp('READER WAITING','label','now')}</div>${t(money(z.total),'display','ink')}${t('Tap, Insert or Swipe to Pay','body','now')}${t('Contactless payment methods are enabled','body','sec')}</div>`;
     const quick = [100,500,1000,2000].filter(c => c >= z.total || c === 100).slice(0, 4);
     return statusBar(s) + `<div class="body"><div class="paypane">
