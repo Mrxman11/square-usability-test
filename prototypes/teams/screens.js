@@ -38,21 +38,63 @@
   }
 
   // ---------- Schedule data ----------
-  const DAYS = [['SUN','27','Sun','Mine'],['MON','28',null,'None'],['TUE','29','Tue','Mine'],['WED','30',null,'None'],['THU','1','Thu','Open'],['FRI','2','Fri','Mine'],['SAT','3','Sat','Mine']]
-    .map(([d,n,k,m]) => ({d, n, key:k || d, m, go: k ? 'S-' + k : null}));
+  // [label, date, key, ownership, time of John's shift]
+  const DAYS = [['SUN','27','Sun','Mine','Past'],['MON','28','Mon','None',''],['TUE','29','Tue','Mine','Soon'],['WED','30','Wed','None',''],['THU','1','Thu','Open','Planned'],['FRI','2','Fri','Mine','Planned'],['SAT','3','Sat','Mine','Planned']]
+    .map(([d,n,k,m,tm]) => ({d, n, key:k, m, t:tm, aria: d + ' ' + n + (m === 'Mine' ? ', your shift' : m === 'Open' ? ', open shift' : ', not scheduled')}));
   const DAY = {
     Sun:{label:'SUN, SEP 27  ·  WORKED', c:'past', mine:['Past','Mine',{initials:'JD',name:'John D.',meta:'Cashier/Barista · 6h 6m worked',time:'8:00 – 2:00'}], to:'SD-Sun', also:'ALSO ON SUNDAY', team:[['Past','TA','Team Member A','Expediter/Prep · 6h','8:00 – 2:00'],['Past','TC','Team Member C','Cashier/Barista · 6h','2:00 – 8:00']]},
+    Mon:{label:'MON, SEP 28  ·  NOT SCHEDULED', c:'sec', none:'You weren’t scheduled', also:'ON MONDAY', team:[['Past','TB','Team Member B','Cashier/Barista · 6h','7:00 – 1:00'],['Past','TD','Team Member D','Expediter/Prep · 5h','11:00 – 4:00']]},
     Tue:{label:'TODAY  ·  STARTS IN 45 MIN', c:'soon', mine:['Soon','Mine',{initials:'JD',name:'John D.',meta:'Cashier/Barista · 8h',time:'7:00 – 3:00'}], to:'SD-Tue', also:'ALSO TODAY', team:[['Soon','TB','Team Member B','Cashier/Barista · 6h','7:00 – 1:00'],['Upcoming','TD','Team Member D','Expediter/Prep · 5h','11:00 – 4:00']]},
+    Wed:{label:'WED, SEP 30  ·  NOT SCHEDULED', c:'sec', none:'You’re not scheduled', also:'ON WEDNESDAY', team:[['Planned','TA','Team Member A','Expediter/Prep · 6h','8:00 – 2:00'],['Planned','TC','Team Member C','Cashier/Barista · 6h','2:00 – 8:00']]},
     Thu:{label:'THU, OCT 1  ·  OPEN SHIFT', c:'plan', mine:['Planned','Open',{name:'Cashier/Barista',meta:'Thu · 4:00 – 10:00 PM · 6h',id:'card-open-thu'}], to:'OS1', also:'ALSO ON THURSDAY', team:[['Planned','TA','Team Member A','Expediter/Prep · 6h','4:00 – 10:00'],['Planned','TC','Team Member C','Cashier/Barista · 5h','5:00 – 10:00']]},
     Fri:{label:'FRI, OCT 2  ·  PLANNED  ·  CHANGED', c:'plan', mine:['Planned','Mine',{initials:'JD',name:'John D.',meta:'Changed · was 11:00 – 5:00',time:'12:00 – 6:00'}], to:'SD-Fri', also:'ALSO ON FRIDAY', team:[['Planned','TB','Team Member B','Cashier/Barista · 6h','7:00 – 1:00'],['Planned','TD','Team Member D','Expediter/Prep · 5h','11:00 – 4:00']]},
     Sat:{label:'SAT, OCT 3  ·  PLANNED', c:'plan', mine:['Planned','Mine',{initials:'JD',name:'John D.',meta:'Cashier/Barista · 6h',time:'9:00 – 3:00'}], to:'SD-Sat', also:'ALSO ON SATURDAY', team:[['Planned','TA','Team Member A','Expediter/Prep · 6h','9:00 – 3:00'],['Planned','TC','Team Member C','Cashier/Barista · 6h','3:00 – 9:00']]}
   };
+  // One scrolling week. Each schedule screen (S-Sun … S-Sat) opens the same list scrolled to that day.
+  // Scrolling moves the day highlight in the strip; tapping a day scrolls to it.
+  function dayBlock(k){
+    const o = DAY[k];
+    const mine = o.mine ? C.stateCard(o.mine[0], o.mine[1], Object.assign({id:'card-john-' + k.toLowerCase()}, o.mine[2]), {go:o.to})
+                        : `<div class="noshift">${C.t(o.none,'body','sec')}</div>`;
+    return `<section class="dayblk" data-day="${k}"><div class="sect">${C.t(o.label,'label',o.c)}${mine}</div>` +
+      `<div class="sect">${C.t(o.also,'label','sec')}${o.team.map(([tm,i,n,m,tt]) => C.stateCard(tm,'Theirs',{initials:i,name:n,meta:m,time:tt,id:'card-' + i.toLowerCase() + '-' + k.toLowerCase()})).join('')}</div></section>`;
+  }
   function sched(key){
-    const o = DAY[key];
-    return () => phone({time:'6:15', tab:'Schedule', title:'Schedule', right:C.seg('Everyone'), gap:20,
-      body: C.t('Week of Sep 27 – Oct 3','bodys','sec') + C.weekStrip(DAYS, key) +
-        `<div class="sect">${C.t(o.label,'label',o.c)}${C.stateCard(o.mine[0], o.mine[1], Object.assign({id:'card-john-' + key.toLowerCase()}, o.mine[2]), {go:o.to})}</div>` +
-        `<div class="sect">${C.t(o.also,'label','sec')}${o.team.map(([tm,i,n,m,tt]) => C.stateCard(tm,'Theirs',{initials:i,name:n,meta:m,time:tt,id:'card-' + i.toLowerCase()})).join('')}</div>`});
+    return () => C.statusBar('6:15') + C.titleRow('Schedule', C.seg('Everyone')) +
+      `<div class="wkbar">${C.t('Week of Sep 27 – Oct 3','bodys','sec')}${C.weekStrip(DAYS, key)}</div>` +
+      C.content(DAYS.map(d => dayBlock(d.key)).join(''), 20) +
+      C.tabBar('Schedule', TABS);
+  }
+  function schedSpy(key, ctx){
+    const P = ctx.player, scr = P.scr, sc = scr.querySelector('.scroll'), wk = scr.querySelector('.wk');
+    if (!sc || !wk) return;
+    const blocks = [...sc.querySelectorAll('.dayblk')], cells = [...wk.querySelectorAll('.wd')], ind = wk.querySelector('.wkind');
+    // Room after the last day so any day can scroll to the top.
+    const last = blocks[blocks.length - 1], spacer = document.createElement('div');
+    spacer.style.height = Math.max(0, sc.clientHeight - last.offsetHeight - 36) + 'px'; spacer.style.flex = 'none';
+    last.parentNode.appendChild(spacer);
+    const k = () => P.scale || 1;
+    const topOf = b => (b.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k() + sc.scrollTop;
+    let cur = -1, auto = false, autoT = null;
+    const setSel = (i, quiet) => {
+      if (i === cur) return; cur = i;
+      cells.forEach((c, j) => { c.classList.toggle('sel', j === i); const tag = c.querySelector('.t-tag'); tag.classList.toggle('c-ink', j === i); tag.classList.toggle('c-sec', j !== i); });
+      ind.style.transform = `translateX(calc(${i} * (100% + 4px)))`;
+      P._schedLast = {screen: P.screenId, day: blocks[i].dataset.day};
+      if (!quiet) ctx.emit('system', {what:'schedule_day', day: blocks[i].dataset.day, via: auto ? 'tap' : 'scroll'});
+    };
+    const spy = () => { if (auto) return; let i = 0; blocks.forEach((b, j) => { if (topOf(b) - sc.scrollTop <= 40) i = j; }); setSel(i); };
+    let raf = 0; sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; spy(); }); }, {passive:true});
+    const goDay = (day, smooth) => {
+      const i = blocks.findIndex(b => b.dataset.day === day); if (i < 0) return;
+      auto = !!smooth; clearTimeout(autoT);
+      setSel(i, !smooth);
+      sc.scrollTo({top: Math.max(0, topOf(blocks[i]) - 12), behavior: smooth ? 'smooth' : 'auto'});
+      if (smooth) autoT = setTimeout(() => { auto = false; }, 700);
+    };
+    P._sched = {goDay};
+    const back = P._schedLast && P._schedLast.screen === P.screenId ? P._schedLast.day : key;
+    goDay(back, false);
   }
   function details(key, o){
     return () => phone({time:'6:15', tab:'Schedule', header:'Shift details',
@@ -81,7 +123,7 @@
   S['G3'] = {name:'G3 · Tue 3:12 PM — Just clocked out (late)', render: home({time:'3:12', hero:doneHero('8 h 16 m','6:56 AM – 3:12 PM'), worked:'14 hr 22 min', earn:'$314.75', earnMeta:'Updated just now · 12 min pending approval', noEarnLink:true, nextLabel:'NEXT · PLANNED'})};
 
   // ---------- Schedule ----------
-  for (const k of ['Sun','Tue','Thu','Fri','Sat']) S['S-' + k] = {name:'S · Schedule — ' + k, render: sched(k)};
+  for (const k of ['Sun','Tue','Thu','Fri','Sat']) S['S-' + k] = {name:'S · Schedule — ' + k, render: sched(k), onEnter: (st, ctx) => schedSpy(k, ctx)};
 
   // ---------- Shift details ----------
   S['SD-Sun'] = {name:'SD · Shift details — Sun', render: details('Sun', {
@@ -150,6 +192,7 @@
     name: 'Square Team app (phone)',
     device: {w:393, h:852, kind:'phone'},
     cls: 'teams',
+    actions: { day: (st, day, ctx) => { if (ctx.player._sched) ctx.player._sched.goDay(day, true); return false; } },
     start: HUB,
     screens: S,
     // Starting points, same as the Figma prototype's flow list

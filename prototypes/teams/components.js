@@ -89,8 +89,16 @@
       return `<div class="tl" style="background:${s.bg}"><div class="ico" style="background:var(--${s.ib})">${Icon(s.ic,18,`var(--${s.icc})`)}</div><div class="tx">${t(title,s.ts,s.tc)}${t(meta,'caption',s.mc)}</div>${trail?`<div class="t-${s.trs} c-${s.trc} nowrap">${esc(trail)}</div>`:''}</div>`;
     },
     timelineCard: rows => `<div class="card grp">${rows.map(r => C.timeline(...r)).join('')}</div>`,
+    // Week strip: each day card carries the T&O rules for John's shift that day.
+    // Fill = time (Past white, Soon light blue, Planned lavender, none = no shift), line = ownership (solid = mine, dashed = open).
+    // The sliding bar underneath shows which day the list below is scrolled to.
     weekStrip(days, selected){
-      return `<div class="wk">${days.map(d => `<div class="wd ${d.key===selected?'sel':''}"${d.key!==selected && d.go ? L({go:d.go}) : ''} data-id="day-${d.d.toLowerCase()}">${span(d.d,'tag',d.key===selected?'ink':'sec')}${span(d.n,'bodys','ink')}<div class="mk ${d.m==='Mine'?'mine':d.m==='Open'?'open':''}"></div></div>`).join('')}</div>`;
+      const idx = Math.max(0, days.findIndex(d => d.key === selected));
+      const FILL = {Past:'var(--surface)', Soon:'var(--soon-bg)', Planned:'var(--plan-bg)'};
+      return `<div class="wk">${days.map((d, i) => {
+        const sel = i === idx, line = d.m === 'Mine' ? ' line-mine' : d.m === 'Open' ? ' line-open' : ' none';
+        return `<div class="wd${line}${sel?' sel':''}" style="background:${FILL[d.t] || 'transparent'}" data-act="day" data-arg="${esc(d.key)}" data-id="day-${d.d.toLowerCase()}" aria-label="${esc(d.aria || d.d)}">${span(d.d,'tag',sel?'ink':'sec')}${span(d.n,'bodys','ink')}</div>`;
+      }).join('')}<div class="wkind" style="transform:translateX(calc(${idx} * (100% + 4px)))"></div></div>`;
     },
     seg: sel => `<div class="seg"><div class="${sel==='Mine'?'on':''}" data-dead="seg-mine">${span('Mine', sel==='Mine'?'bodys':'body', sel==='Mine'?'ink':'sec')}</div><div class="${sel==='Everyone'?'on':''}" data-dead="seg-everyone">${span('Everyone', sel==='Everyone'?'bodys':'body', sel==='Everyone'?'ink':'sec')}</div></div>`,
     nextCard: (x, link) => `<div class="nxt"${L(link)} data-id="next-card"><div class="dchip">${span(x.day,'tag','plan')}${span(x.date,'bodys','plan')}</div><div class="tx">${t(x.label,'label','plan')}${t(x.time,'bodys','ink')}${t(x.meta,'caption','ink','ell')}</div>${Icon('chev',20,'var(--plan-fg)')}</div>`,

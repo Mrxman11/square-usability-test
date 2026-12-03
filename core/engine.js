@@ -132,7 +132,7 @@
         const fn = this.def.actions && this.def.actions[hit.dataset.act];
         if (!fn) return;
         const next = fn(this.state, hit.dataset.arg, this.ctx, hit);
-        if (next) this.go(next, 'action'); else this.render(true);
+        if (next) this.go(next, 'action'); else if (next !== false) this.render(true);
       }
     }
     destroy(){ this.clearTimers(); if (this.ro) this.ro.disconnect(); this.scr.removeEventListener('click', this._onClick, true); this.stage.remove(); }

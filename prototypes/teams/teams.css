@@ -65,13 +65,17 @@
 /* timeline row */
 .teams .tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px}
 .teams .tl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-/* week strip */
-.teams .wk{display:flex;gap:4px}
-.teams .wd{flex:1;height:60px;border-radius:12px;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}
-.teams .wd.sel{background:var(--surface)}
-.teams .wd .mk{width:18px;height:4px;border-radius:999px;flex:none}
-.teams .wd .mk.mine{background:var(--mine)}
-.teams .wd .mk.open{border:1px dashed var(--open)}
+/* week strip (fixed above the scrolling list) */
+.teams .wkbar{flex:none;display:flex;flex-direction:column;gap:12px;padding:8px 16px 0;background:var(--canvas);border-bottom:1px solid var(--divider)}
+.teams .wk{position:relative;display:flex;gap:4px;padding-bottom:10px}
+.teams .wd{flex:1;height:60px;border-radius:12px;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .2s}
+.teams .wd.sel{transform:translateY(-2px)}
+.teams .wd.none .t-bodys{color:var(--sec)}
+.teams .wkind{position:absolute;left:0;bottom:2px;width:calc((100% - 24px) / 7);height:4px;display:flex;justify-content:center;transition:transform .25s ease}
+.teams .wkind::after{content:"";width:24px;height:4px;border-radius:999px;background:var(--ink)}
+.teams .dayblk{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.teams .dayblk + .dayblk{padding-top:20px;border-top:1px solid var(--divider)}
+.teams .noshift{padding:14px 16px;border-radius:16px;border:1px solid var(--divider)}
 /* segmented */
 .teams .seg{display:flex;padding:3px;border-radius:12px;background:var(--subtle);height:42px}
 .teams .seg>div{height:36px;padding:0 14px;border-radius:9px;display:flex;align-items:center}
