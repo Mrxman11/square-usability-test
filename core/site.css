@@ -34,7 +34,17 @@ textarea{min-height:96px;resize:vertical}
 .taskbar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);background:#fff;border-bottom:1px solid #e2e4e8;min-height:64px}
 .taskbar .tk{flex:1;min-width:0}
 .taskbar .tk .n{font:600 12px/16px 'Inter';letter-spacing:.4px;color:#5c6068}
-.taskbar .tk .p{font:600 15px/21px 'Inter';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskbar .tk .p{font:700 17px/23px 'Inter';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskbar .tchip{flex:none;padding:8px 12px;border-radius:12px;background:#1a1a1a;color:#fff;font:700 17px/22px 'Inter';font-variant-numeric:tabular-nums}
+.taskbar .cdown{flex:none;min-width:56px;height:48px;border-radius:12px;background:#006aff;color:#fff;display:flex;align-items:center;justify-content:center;font:800 28px/1 'Inter';font-variant-numeric:tabular-nums}
+/* task brief */
+.tclock{display:inline-flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:14px;background:#1a1a1a;color:#fff;margin:4px 0 12px}
+.tclock .tl,.ttask .tl{font:600 12px/16px 'Inter';letter-spacing:.4px;text-transform:uppercase;opacity:.75}
+.tclock .tv{font:800 28px/34px 'Inter';letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.ttask{border-radius:14px;background:#f4f5f7;padding:14px 16px;margin:4px 0 12px}
+.ttask .tl{color:#5c6068;opacity:1;margin-bottom:4px}
+.ttask .tp{font:600 18px/26px 'Inter'}
+.tlimit{font-size:14px;line-height:20px;color:#3d4148;padding-left:12px;border-left:3px solid #006aff}
 .taskbar .acts{display:flex;gap:8px;flex:none}
 .stagewrap{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;min-height:0}
 .stagehost{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:absolute;inset:16px;width:auto;height:auto}

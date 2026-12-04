@@ -43,7 +43,7 @@
       return `<div class="q" data-q="${q.id}" data-scale><div class="qt">${esc(L.text)}</div><div class="lk ${L.n === 5 ? 'n5' : ''}" role="group">${Array.from({length:L.n}, (_, k) => `<button type="button" aria-pressed="false" data-v="${k + 1}">${k + 1}</button>`).join('')}</div><div class="lk-ends"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div></div>`;
     }
     if (q.type === 'sus') return SUS.map((s, k) => qHTML({id: q.id + '_' + (k + 1), type:'scale', n:5, text:(k + 1) + '. ' + s, min:'Strongly disagree', max:'Strongly agree'})).join('');
-    if (q.type === 'match') return `<div class="q" data-q="${q.id}" data-match><div class="qt">${esc(q.text)}</div><div class="match">${q.items.map((it, k) => `<div class="swatch" style="${it.style}" aria-hidden="true"></div><select name="${q.id}_${it.id}" aria-label="Meaning of sample ${k + 1}"><option value="">Choose a meaning…</option>${q.options.map(op => `<option>${esc(op)}</option>`).join('')}</select>`).join('')}</div></div>`;
+    if (q.type === 'match') return `<div class="q" data-q="${q.id}" data-match><div class="qt">${esc(q.text)}</div><div class="match">${(q.shuffle ? shuffled(q.items) : q.items).map((it, k) => `<div class="swatch" style="${it.style}" aria-hidden="true"></div><select name="${q.id}_${it.id}" aria-label="Meaning of sample ${k + 1}"><option value="">Choose a meaning…</option>${q.options.map(op => `<option>${esc(op)}</option>`).join('')}</select>`).join('')}</div></div>`;
     if (q.type === 'info') return `<div class="q">${q.html}</div>`;
     return '';
   }
@@ -75,14 +75,24 @@
     return res.data;
   }
 
+  function shuffled(a){ const r = a.slice(); for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+
   // ---------- Task ----------
   function runTask(def, study, task, idx, total){
     return new Promise(async resolve => {
       Tracker.ctx.task = task.id;
       const kick = `Task ${idx + 1} of ${total}`;
-      const when = task.when ? `<p class="muted small" style="margin-top:-4px">${esc(task.when)}</p>` : '';
-      const glanceNote = task.mode === 'glance' ? `<div class="warn" style="background:#e8f1ff;color:#003d99">You’ll see a screen for ${Math.round((task.glanceMs || CFG.GLANCE_MS || 5000) / 1000)} seconds. Just look — you can’t tap anything. Then we’ll ask what it showed.</div>` : '';
-      await sheet({kick, title: task.title, html: when + `<p>${task.prompt}</p>` + glanceNote, buttons: [{label: task.mode === 'glance' ? 'Show me the screen' : 'Start task', primary: true, value: true}]});
+      // Split "It’s Tuesday, 6:15 AM. A rush kept you…" into the clock time and the rest of the setup.
+      const wm = (task.when || '').match(/^It[’']s\s+([^.]*?(?:AM|PM))\.?\s*(.*)$/i);
+      const clock = wm ? wm[1] : '', setup = wm ? wm[2] : (task.when || '');
+      const secs = Math.round((task.glanceMs || CFG.GLANCE_MS || 5000) / 1000);
+      const limit = task.mode === 'glance' ? `You’ll see the screen for <b>${secs} seconds</b>. Just look — you can’t tap anything. Then we’ll ask what it showed.`
+        : task.interrupt ? `<b>No time limit.</b> Partway through, a <b>${task.interrupt.seconds || 20}-second</b> interruption will cover the screen. When it ends, look at the register, then tap <b>I’m ready to answer</b>.`
+        : `<b>No time limit</b> — take your time. If you get stuck, tap <b>Skip task</b> at the top.`;
+      const when = (clock ? `<div class="tclock"><div class="tl">In this task, it’s</div><div class="tv">${esc(clock)}</div></div>` : '') + (setup ? `<p class="muted">${esc(setup)}</p>` : '');
+      const brief = when + `<div class="ttask"><div class="tl">Your task</div><div class="tp">${task.prompt}</div></div><div class="tlimit">${limit}</div>`;
+      const clockChip = clock ? `<div class="tchip" title="Time in this task">${esc(clock.replace(/^\w+day,\s*/, ''))}</div>` : '';
+      await sheet({kick, title: task.title, html: brief, buttons: [{label: task.mode === 'glance' ? 'Show me the screen' : 'Start task', primary: true, value: true}]});
 
       const host = $('#stage'); host.innerHTML = '';
       const m = {clicks:0, misclicks:0, dead:0, backs:0, path:[], first:null, start: performance.now(), reached:false, correct:null, ended:false};
@@ -147,13 +157,13 @@
       if (task.mode === 'glance') player.opts.locked = true;
 
       const bar = $('#taskbar');
-      const showPrompt = () => sheet({kick, title: task.title, html: when + `<p>${task.prompt}</p>`, buttons:[{label:'Back to the task', primary:true}]});
+      const showPrompt = () => sheet({kick, title: task.title, html: brief, buttons:[{label:'Back to the task', primary:true}]});
       if (task.mode === 'glance'){
         let left = Math.round((task.glanceMs || CFG.GLANCE_MS || 5000) / 1000);
-        bar.innerHTML = `<div class="tk"><div class="n">${kick} · Just look</div><div class="p" id="cd">${left} seconds</div></div>`;
-        const iv = setInterval(() => { left--; const cd = $('#cd'); if (cd) cd.textContent = left + ' seconds'; if (left <= 0){ clearInterval(iv); end('viewed'); } }, 1000);
+        bar.innerHTML = `${clockChip}<div class="tk"><div class="n">${kick} · Just look, no tapping</div><div class="p">Screen hides in</div></div><div class="cdown" id="cd" aria-live="polite">${left}</div>`;
+        const iv = setInterval(() => { left--; const cd = $('#cd'); if (cd) cd.textContent = Math.max(0, left); if (left <= 0){ clearInterval(iv); end('viewed'); } }, 1000);
       } else if (task.mode === 'look'){
-        bar.innerHTML = `<div class="tk" role="button" tabindex="0"><div class="n">${kick}</div><div class="p">${esc(task.short || task.title)}</div></div><div class="acts"><button class="btnx p" id="ready" disabled>I’m ready to answer</button></div>`;
+        bar.innerHTML = `${clockChip}<div class="tk" role="button" tabindex="0"><div class="n">${kick} · tap here to reread</div><div class="p">${esc(task.short || task.title)}</div></div><div class="acts"><button class="btnx p" id="ready" disabled>I’m ready to answer</button></div>`;
         bar.querySelector('.tk').onclick = showPrompt;
         const ready = () => { const b = $('#ready'); if (b){ b.disabled = false; b.onclick = () => end('viewed'); } };
         if (task.interrupt){
@@ -166,7 +176,7 @@
           }, task.interrupt.at || 1500);
         } else ready();
       } else {
-        bar.innerHTML = `<div class="tk" role="button" tabindex="0" title="Show the full task"><div class="n">${kick} · tap here to reread</div><div class="p">${esc(task.short || task.title)}</div></div><div class="acts"><button class="btnx q" id="giveup">Skip task</button><button class="btnx s" id="done">I’m done</button></div>`;
+        bar.innerHTML = `${clockChip}<div class="tk" role="button" tabindex="0" title="Show the full task"><div class="n">${kick} · no time limit · tap here to reread</div><div class="p">${esc(task.short || task.title)}</div></div><div class="acts"><button class="btnx q" id="giveup">Skip task</button><button class="btnx s" id="done">I’m done</button></div>`;
         bar.querySelector('.tk').onclick = showPrompt;
         $('#giveup').onclick = async () => { const r = await sheet({title:'Skip this task?', html:'<p>That’s completely fine — it helps us find what’s hard.</p>', buttons:[{label:'Keep trying', value:false},{label:'Skip task', primary:true, value:true}]}); if (r.value) end('gave_up'); };
         $('#done').onclick = () => end(m.reached ? (m.correct === false ? 'wrong_result' : 'success') : 'done_not_reached');
