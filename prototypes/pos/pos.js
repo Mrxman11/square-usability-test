@@ -11,7 +11,7 @@
   const USER = {name:'John Doe', first:'John', initials:'JD'};
 
   // ---------- Catalog (Favorites grid, same order as Figma) ----------
-  const BROWN = '#5a3a22', GREY = '#8a8a8a';
+  const GREY = '#8a8a8a', BROWN = GREY; // category colors set to grey: participants read them as status colors
   const MILK = [['Black',0],['Whole Milk',0],['Skim',0],['Half & Half',0],['Oat',50],['Almond',50],['Pistachio',50],['Soy',50],['Coconut',50],['Koji Oat',50],['Pumpkin Oat',50]];
   const D = (name, sizes, color) => ({name, sizes, milk:true, color: color || GREY});
   const F = (name, price, color) => ({name, price, color: color || GREY});
@@ -22,8 +22,8 @@
     D('Matcha Latte', [['12 oz',525],['16 oz',600]]), D('Iced Tea', [['16 oz',350],['20 oz',400]]), {empty:true},
     D('Hot Tea', [['12 oz',325]]), D('Espresso', [['Double',325]]), D('Chai Latte', [['12 oz',475],['16 oz',550]]),
     D('Hot Chocolate', [['12 oz',400],['16 oz',475]]), D('Macchiato', [['Double',425]]), D('Flat White', [['8 oz',475]]),
-    F('Yogurt & Maple Granola', 650, '#c2185b'), F('Croissant', 425), F('Banana', 100),
-    {name:'Grab & Go', folder:true}, F('Blueberry Scone', 395), F('Overnight Oats', 600, '#7cb342'),
+    F('Yogurt & Maple Granola', 650), F('Croissant', 425), F('Banana', 100),
+    {name:'Grab & Go', folder:true}, F('Blueberry Scone', 395), F('Overnight Oats', 600),
     {name:'Bakery', folder:true, color:BROWN}, {name:'Seasonal Specials', folder:true}, F('Saratoga Still', 300)
   ];
   const byName = n => TILES.find(x => x.name === n);

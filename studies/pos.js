@@ -12,7 +12,7 @@ const SPARE = [
 
 Study.register({
   id: 'pos',
-  version: 'v2.3',
+  version: 'v2.4',
   prototype: 'pos',
   title: 'Square Register — usability test',
   kicker: 'Usability study · about 7 minutes · laptop or tablet',
