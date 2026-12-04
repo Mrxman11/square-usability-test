@@ -24,7 +24,7 @@ const SPARE = [
 
 Study.register({
   id: 'teams',
-  version: 'v2.3',
+  version: 'v2.5',
   prototype: 'teams',
   title: 'Square Team app — usability test',
   kicker: 'Usability study · about 8 minutes',

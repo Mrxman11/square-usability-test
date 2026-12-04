@@ -43,7 +43,7 @@
       return `<div class="q" data-q="${q.id}" data-scale><div class="qt">${esc(L.text)}</div><div class="lk ${L.n === 5 ? 'n5' : ''}" role="group">${Array.from({length:L.n}, (_, k) => `<button type="button" aria-pressed="false" data-v="${k + 1}">${k + 1}</button>`).join('')}</div><div class="lk-ends"><span>${esc(L.min)}</span><span>${esc(L.max)}</span></div></div>`;
     }
     if (q.type === 'sus') return SUS.map((s, k) => qHTML({id: q.id + '_' + (k + 1), type:'scale', n:5, text:(k + 1) + '. ' + s, min:'Strongly disagree', max:'Strongly agree'})).join('');
-    if (q.type === 'match') return `<div class="q" data-q="${q.id}" data-match><div class="qt">${esc(q.text)}</div><div class="match">${(q.shuffle ? shuffled(q.items) : q.items).map((it, k) => `<div class="swatch" style="${it.style}" aria-hidden="true"></div><select name="${q.id}_${it.id}" aria-label="Meaning of sample ${k + 1}"><option value="">Choose a meaning…</option>${q.options.map(op => `<option>${esc(op)}</option>`).join('')}</select>`).join('')}</div></div>`;
+    if (q.type === 'match') return `<div class="q" data-q="${q.id}" data-match><div class="qt">${esc(q.text)}</div><div class="match">${(q.shuffle ? shuffled(q.items) : q.items).map((it, k) => `${it.img ? `<div class="sample" aria-hidden="true"><img src="${it.img}" alt="" draggable="false"></div>` : `<div class="swatch" style="${it.style}" aria-hidden="true"></div>`}<select name="${q.id}_${it.id}" aria-label="Meaning of sample ${k + 1}"><option value="">Choose a meaning…</option>${q.options.map(op => `<option>${esc(op)}</option>`).join('')}</select>`).join('')}</div></div>`;
     if (q.type === 'info') return `<div class="q">${q.html}</div>`;
     return '';
   }
