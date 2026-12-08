@@ -3,7 +3,7 @@
 (function(){
   const C = window.TO;
   const HUB = 'B', SCHED = 'S-Tue';
-  const TABS = {Home:{go:HUB}, Schedule:{go:SCHED}};
+  const TABS = {Home:{go:HUB}, Schedule:{go:SCHED}, Me:{go:'ME'}, Team:{go:'TM'}, More:{go:'MO'}};
 
   function phone(o){
     return C.statusBar(o.time) +
@@ -176,6 +176,49 @@
     body: C.hero({title:'Sat, Oct 3', sub:'Cashier/Barista · Cafe Workplace', label:'PLANNED · GIVING AWAY', fg:'plan-fg', bg:'plan-bg', line:'mine', icon:'swap', tag:C.tagYou(), stats:[['SCHEDULED','9:00 AM – 3:00 PM'],['CLAIMS','0 so far','stat']], note:'Still yours. Show up unless it’s approved.'}) +
       C.section('WHAT HAPPENS NEXT', C.timelineCard([['Past','Posted to 6 teammates','Today 6:17 AM','Done'],['Upcoming','A teammate claims it','They see it as an Open shift','Next'],['Upcoming','Alex approves, it leaves your schedule','Updates your phone and the register','']])),
     bar: C.btn('Take it back', false, {go:'SD-Sat', id:'take-it-back'})})};
+
+  // ---------- Me, Team, More (tab bar) ----------
+  // Me = your own shifts. People giving a shift away often start here, so every upcoming shift opens its details.
+  S['ME'] = {name:'ME · Me', render: () => phone({time:'6:15', title:'Me', tab:'Me', gap:20,
+    body: C.group([{icon:'user', title:'John Doe', meta:'Cashier/Barista · Cafe Workplace', strong:true, id:'me-profile'}]) +
+      C.section('MY UPCOMING SHIFTS',
+        C.stateCard('Soon','Mine',{initials:'29', name:'Tue, Sep 29 · today', meta:'Starts in 45 min · 8h', time:'7:00 – 3:00', id:'me-shift-tue'}, {go:'SD-Tue'}) +
+        C.stateCard('Planned','Mine',{initials:'2', name:'Fri, Oct 2', meta:'Changed by Alex · 6h', time:'12:00 – 6:00', id:'me-shift-fri'}, {go:'SD-Fri'}) +
+        C.stateCard('Planned','Mine',{initials:'3', name:'Sat, Oct 3', meta:'Cashier/Barista · 6h', time:'9:00 – 3:00', id:'me-shift-sat'}, {go:'SD-Sat'})) +
+      C.section('MY SHIFT ACTIONS', C.group([
+        {icon:'swap', title:'Give away a shift', meta:'Post one of your shifts to the team', chev:true, link:{go:'GA0'}, id:'me-give-away'},
+        {icon:'cal', title:'Request time off', chev:true, link:{dead:'me-time-off'}, id:'me-time-off'},
+        {icon:'clock', title:'Availability', meta:'When you can work', chev:true, link:{dead:'me-availability'}, id:'me-availability'}])) +
+      C.section('THIS WEEK', C.group([
+        {icon:'clock', title:'Hours worked', meta:'Sep 27 – Oct 3 · 26 hr scheduled', trail:'6 hr 6 min', trailSt:'body', trailC:'ink', chev:true, link:{go:'ER'}, id:'me-hours'},
+        {icon:'dollar', title:'Estimated earnings', meta:'Wages + tips so far', trail:'$131.20', trailSt:'bodys', trailC:'ink', chev:true, link:{go:'ER'}, id:'me-earnings'}]))})};
+  S['GA0'] = {name:'GA0 · Pick a shift to give away', render: () => phone({time:'6:15', header:'Give away a shift', tab:'Me',
+    body: C.section('WHICH SHIFT?',
+        C.selRow('Tue, Sep 29 · 7:00 AM – 3:00 PM', 'Starts in under 24 hours. Ask Alex directly.', false, {dead:'ga0-tue'}) +
+        C.selRow('Fri, Oct 2 · 12:00 – 6:00 PM', 'Cashier/Barista · 6h', false, {dead:'ga0-fri'}) +
+        C.selRow('Sat, Oct 3 · 9:00 AM – 3:00 PM', 'Cashier/Barista · 6h', false, {go:'SD-Sat', id:'ga0-sat'})) +
+      C.t('You keep the shift until Alex approves a teammate.','caption','sec')})};
+  S['TM'] = {name:'TM · Team', render: () => phone({time:'6:15', title:'Team', tab:'Team', gap:20,
+    body: C.section('WORKING TODAY · TUE, SEP 29',
+        C.stateCard('Soon','Mine',{initials:'JD', name:'John D.', meta:'Cashier/Barista · 8h', time:'7:00 – 3:00', id:'team-john'}, {go:'SD-Tue'}) +
+        C.stateCard('Soon','Theirs',{initials:'TB', name:'Team Member B', meta:'Cashier/Barista · 6h', time:'7:00 – 1:00', id:'team-tb'}) +
+        C.stateCard('Upcoming','Theirs',{initials:'TD', name:'Team Member D', meta:'Expediter/Prep · 5h', time:'11:00 – 4:00', id:'team-td'})) +
+      C.section('MANAGER', C.group([{icon:'user', title:'Alex', meta:'Manager · approves shifts and extra time', trail:'Message', trailC:'sec', link:{dead:'team-message-alex'}, id:'team-alex'}])) +
+      C.section('EVERYONE AT CAFE WORKPLACE', C.group([
+        {icon:'user', title:'Team Member A', meta:'Expediter/Prep', chev:true, link:{dead:'team-member'}, id:'team-ta'},
+        {icon:'user', title:'Team Member B', meta:'Cashier/Barista', chev:true, link:{dead:'team-member'}, id:'team-tb-row'},
+        {icon:'user', title:'Team Member C', meta:'Cashier/Barista', chev:true, link:{dead:'team-member'}, id:'team-tc'},
+        {icon:'user', title:'Team Member D', meta:'Expediter/Prep', chev:true, link:{dead:'team-member'}, id:'team-td-row'}]))})};
+  S['MO'] = {name:'MO · More', render: () => phone({time:'6:15', title:'More', tab:'More', gap:20,
+    body: C.group([
+        {icon:'bell', title:'Inbox', meta:'Shift changes and open shifts', trail:'2 new', trailC:'ink', chev:true, link:{go:'IN'}, id:'more-inbox'},
+        {icon:'dollar', title:'Earnings', meta:'This week · $131.20 so far', chev:true, link:{go:'ER'}, id:'more-earnings'},
+        {icon:'cal', title:'Time off', chev:true, link:{dead:'more-time-off'}, id:'more-time-off'},
+        {icon:'msg', title:'Messages', chev:true, link:{dead:'more-messages'}, id:'more-messages'}]) +
+      C.group([
+        {icon:'lock', title:'Settings', chev:true, link:{dead:'more-settings'}, id:'more-settings'},
+        {icon:'alert', title:'Help', chev:true, link:{dead:'more-help'}, id:'more-help'},
+        {icon:'back', title:'Log out', link:{dead:'more-logout'}, id:'more-logout'}])})};
 
   // ---------- Earnings ----------
   S['ER'] = {name:'ER · Earnings', render: () => phone({time:'6:15', header:'Earnings',
