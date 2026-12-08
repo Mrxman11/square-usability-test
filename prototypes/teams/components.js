@@ -90,7 +90,7 @@
     },
     timelineCard: rows => `<div class="card grp">${rows.map(r => C.timeline(...r)).join('')}</div>`,
     // Week strip: each day card carries the T&O rules for John's shift that day.
-    // Fill = time (Past white, Soon light blue, Planned lavender, none = no shift), line = ownership (solid = mine, dashed = open).
+    // Fill = time (Past white, Soon light blue, Planned white (no color), none = no shift), line = ownership (solid = mine, dashed = open).
     // The sliding bar underneath shows which day the list below is scrolled to.
     weekStrip(days, selected){
       const idx = Math.max(0, days.findIndex(d => d.key === selected));

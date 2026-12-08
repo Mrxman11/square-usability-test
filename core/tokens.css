@@ -4,12 +4,12 @@
   --ink:#1a1a1a; --sec:#5c6068; --inv:#ffffff; --disabled:#8f9399;
   --act:#1a1a1a; --act2:#ffffff;
   --past-fg:#6b6f76; --past-bar:#8f9399;
-  --plan-bg:#eceafb; --plan-fg:#352ab2;
+  --plan-bg:#ffffff; --plan-fg:#5c6068; /* Planned has no color: white card, grey label */
   --up-fg:#0050c2;
   --soon-bg:#e8f1ff; --soon-fg:#0050c2;
   --now-solid:#006aff; --now-bg:#d6e6ff; --now-fg:#003d99; --now-bar:#006aff; --now-track:#b0cbf4;
   --late-bg:#fff1d6; --late-fg:#7a4b00; --late-bar:#c77700;
-  --mine:#1a1a1a; --open:#5c6068;
+  --mine:#1a1a1a; --open:#5c6068; --req:#5c6068;
   --done-icon:#3fca4b; --done-fg:#1b6b26;
   --err-bg:#fdecea; --err-fg:#8f1d14; --err-icon:#cc2a1d; --err-solid:#cc0023;
   --r-btn:12px; --r-card:16px; --r-row:12px;

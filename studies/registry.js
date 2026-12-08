@@ -30,13 +30,12 @@ Study.common = {
   wrapUp(appWord){
     // Each matching question only offers the meanings for its own rule (colors = time, outlines = ownership),
     // samples appear in a random order per participant, and the open questions come after the matching.
-    const COLOR_MEANINGS = ['Planned for later','Starting soon','Happening now','Running past the end','Just finished','Not sure'];
+    const COLOR_MEANINGS = ['Starting soon','Happening now','Running past the end','Just finished','Not sure'];
     const LINE_MEANINGS = ['Yours','Someone else’s','Open — anyone can pick it up','Requested — waiting for approval','Not sure'];
     return [
       // Samples show only a color or an outline, never text, so the answer isn't given away.
       {title:'Match each color to a meaning', intro:'Each picture is part of an app screen, with the words swapped for placeholder text. Look at the highlighted card and pick the meaning that fits its color best.', questions:[
         {id:'match_color', type:'match', text:'Colors', options:COLOR_MEANINGS, shuffle:true, items:[
-          {id:'planned', img:'studies/samples/planned.png', name:'planned (lavender)', correct:'Planned for later',    style:'background:#eceafb'},
           {id:'soon', img:'studies/samples/soon.png',    name:'soon (light blue)',  correct:'Starting soon',        style:'background:#e8f1ff'},
           {id:'now', img:'studies/samples/now.png',     name:'now (solid blue)',   correct:'Happening now',        style:'background:#006aff'},
           {id:'late', img:'studies/samples/late.png',    name:'late (amber)',       correct:'Running past the end', style:'background:#fff1d6'},
@@ -47,12 +46,12 @@ Study.common = {
         {id:'match_line', type:'match', text:'Outlines', options:LINE_MEANINGS, shuffle:true, items:[
           {id:'mine', img:'studies/samples/mine.png',      name:'solid dark outline',  correct:'Yours',                            style:'background:#fff;box-shadow:inset 0 0 0 2px #1a1a1a'},
           {id:'open', img:'studies/samples/open.png',      name:'dashed grey outline', correct:'Open — anyone can pick it up',     style:'background:#fff;border:1.5px dashed #5c6068'},
-          {id:'requested', img:'studies/samples/requested.png', name:'dashed dark outline', correct:'Requested — waiting for approval', style:'background:#fff;border:2px dashed #1a1a1a'}
+          {id:'requested', img:'studies/samples/requested.png', name:'thin grey outline', correct:'Requested — waiting for approval', style:'background:#fff;border:1px solid #5c6068'}
         ]}
       ]},
       {title:'In your own words', intro:'No right or wrong answers — we want your own words.', questions:[
         {id:'rule_color', type:'text', text:`In this ${appWord}, what do you think the different colors meant?`, optional:true},
-        {id:'rule_line', type:'text', text:'What do you think a solid outline meant? What about a dashed outline?', optional:true}
+        {id:'rule_line', type:'text', text:'What do you think a bold outline meant? A dashed outline? A thin grey outline?', optional:true}
       ]},
       {title:`About the ${appWord} overall`, intro:'How much do you agree with each statement?', questions:[{id:'sus', type:'sus'}]},
       {title:'Last question', questions:[{id:'confusing', type:'text', text:'What, if anything, was confusing or surprising?', optional:true}]}

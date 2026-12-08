@@ -159,7 +159,7 @@
   S['OS2'] = {name:'OS2 · Claim requested', render: () => phone({time:'6:16', tab:'Schedule', header:'Open shift',
     body: C.hero({title:'Thu, Oct 1', sub:'Cashier/Barista · Cafe Workplace', label:'REQUESTED · PENDING', fg:'plan-fg', bg:'plan-bg', line:'req', tag:C.tagReq(), stats:[['SCHEDULED','4:00 PM – 10:00 PM'],['LENGTH','6 h','stat']]}) +
       C.section('WHAT HAPPENS NEXT', C.timelineCard([['Past','You claimed it','Today 6:16 AM · from your phone','Done'],['Upcoming','Alex reviews it','On Alex’s dashboard now','Next'],['Upcoming','Added to your schedule','Becomes yours on every device','']])) +
-      C.t('Dashed line = requested. It turns solid once it’s yours.','caption','sec'),
+      C.t('Thin grey line = requested. It turns bold once it’s yours.','caption','sec'),
     bar: C.btn('Cancel request', false, {go:'OS1', id:'cancel-request'})})};
   S['CH'] = {name:'CH · Shift changed', render: () => phone({time:'6:15', header:'Shift changed',
     body: C.hero({title:'Fri, Oct 2', sub:'Cashier/Barista · Cafe Workplace', label:'PLANNED · CHANGED BY MANAGER', fg:'plan-fg', bg:'plan-bg', line:'mine', icon:'edit', tag:C.tagYou(), stats:[['WAS','11:00 AM – 5:00 PM','body','sec',true],['NOW','12:00 – 6:00 PM','bodys']]}) +
