@@ -24,11 +24,11 @@ const SPARE = [
 
 Study.register({
   id: 'teams',
-  version: 'v2.5',
+  version: 'v2.6',
   prototype: 'teams',
   title: 'Square Team app — usability test',
   kicker: 'Usability study · about 8 minutes',
-  summary: 'Reading shift time and ownership at a glance, a late clock-out, and picking up or giving away a shift.',
+  summary: 'Reading what the home screen tells you about your shift, a late clock-out, and picking up or giving away a shift.',
   minutes: 8,
   welcome: `<p>Thanks for helping! You’ll try a prototype of a scheduling app for café staff and do a few short tasks. We’re testing the <b>design</b>, not you — if something is confusing, that’s exactly what we need to know.</p>
     <p class="muted">It’s a prototype, so some buttons don’t do anything. Work on a phone if you can; a computer works too.</p>`,
@@ -37,14 +37,14 @@ Study.register({
     <p>It’s the week of <b>Sun Sep 27 – Sat Oct 3</b>. Each task tells you what day and time it is.</p>`,
   pre: Study.common.background,
   tasks: [
-    {id:'G1', mode:'glance', start:'A', title:'What’s happening?', when:'It’s Monday, 8:00 PM.', prompt:'Look at the app’s home screen.',
-      questions:[{id:'state', type:'choice', text:'What was the screen telling you about your shift?', options:['A shift is happening right now','My next shift starts tomorrow at 7:00 AM','My shift is over','I have no shifts coming up','Not sure'], correct:'My next shift starts tomorrow at 7:00 AM'}, {type:'confidence'}]},
-    {id:'G2', mode:'glance', start:'B', title:'What’s happening?', when:'It’s Tuesday, 6:15 AM.', prompt:'Look at the app’s home screen.',
-      questions:[{id:'state', type:'choice', text:'What was the screen telling you?', options:['I can clock in now','My shift starts in 45 minutes and I can’t clock in yet','I’m late for my shift','I’m on shift right now','Not sure'], correct:'My shift starts in 45 minutes and I can’t clock in yet'}, {type:'confidence'}]},
-    {id:'G3', mode:'glance', start:'F', title:'What’s happening?', when:'It’s Tuesday, 2:58 PM.', prompt:'Look at the app’s home screen.',
-      questions:[{id:'state', type:'choice', text:'What was the screen telling you?', options:['My shift hasn’t started yet','I’m on shift and it ends in 2 minutes','I’m past the end of my shift','I’m on a break','Not sure'], correct:'I’m on shift and it ends in 2 minutes'}, {type:'confidence'}]},
-    {id:'G4', mode:'glance', start:'G', title:'What’s happening?', when:'It’s Tuesday, 3:12 PM.', prompt:'Look at the app’s home screen.',
-      questions:[{id:'state', type:'choice', text:'What was the screen telling you?', options:['My shift ends in 12 minutes','I’m past my scheduled end and should clock out','I’m on a break','My shift hasn’t started yet','Not sure'], correct:'I’m past my scheduled end and should clock out'}, {type:'confidence'}]},
+    {id:'G1', mode:'read', start:'A', title:'What’s happening?', when:'It’s Monday, 8:00 PM.', prompt:'Look at the app’s home screen and answer the question next to it.',
+      questions:[{id:'state', type:'choice', text:'What is the screen telling you about your shift?', options:['A shift is happening right now','My next shift starts tomorrow at 7:00 AM','My shift is over','I have no shifts coming up','Not sure'], correct:'My next shift starts tomorrow at 7:00 AM'}, {type:'confidence'}]},
+    {id:'G2', mode:'read', start:'B', title:'What’s happening?', when:'It’s Tuesday, 6:15 AM.', prompt:'Look at the app’s home screen and answer the question next to it.',
+      questions:[{id:'state', type:'choice', text:'What is the screen telling you?', options:['I can clock in now','My shift starts in 45 minutes and I can’t clock in yet','I’m late for my shift','I’m on shift right now','Not sure'], correct:'My shift starts in 45 minutes and I can’t clock in yet'}, {type:'confidence'}]},
+    {id:'G3', mode:'read', start:'F', title:'What’s happening?', when:'It’s Tuesday, 2:58 PM.', prompt:'Look at the app’s home screen and answer the question next to it.',
+      questions:[{id:'state', type:'choice', text:'What is the screen telling you?', options:['My shift hasn’t started yet','I’m on shift and it ends in 2 minutes','I’m past the end of my shift','I’m on a break','Not sure'], correct:'I’m on shift and it ends in 2 minutes'}, {type:'confidence'}]},
+    {id:'G4', mode:'read', start:'G', title:'What’s happening?', when:'It’s Tuesday, 3:12 PM.', prompt:'Look at the app’s home screen and answer the question next to it.',
+      questions:[{id:'state', type:'choice', text:'What is the screen telling you?', options:['My shift ends in 12 minutes','I’m past my scheduled end and should clock out','I’m on a break','My shift hasn’t started yet','Not sure'], correct:'I’m past my scheduled end and should clock out'}, {type:'confidence'}]},
 
     // ---- Tasks (navigate). Success = reaching the goal screen.,
     {id:'T4', start:'G', title:'Clock out (running late)', when:'It’s Tuesday, 3:12 PM. A rush kept you past your shift.', prompt:'Clock out now.', short:'Clock out.',

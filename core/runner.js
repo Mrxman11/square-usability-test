@@ -15,7 +15,7 @@
   // ---------- Sheets (dialogs) ----------
   function sheet(o){
     return new Promise(resolve => {
-      const ov = document.createElement('div'); ov.className = 'overlay'; if (o.clear) ov.style.background = 'rgba(244,245,247,.94)';
+      const ov = document.createElement('div'); ov.className = 'overlay' + (o.side ? ' side' : ''); if (o.clear) ov.style.background = 'rgba(244,245,247,.94)';
       ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">${o.kick ? `<div class="kick">${esc(o.kick)}</div>` : ''}${o.title ? `<h2 id="shT">${esc(o.title)}</h2>` : ''}<div class="shb">${o.html || ''}</div><div class="err small" style="color:#8f1d14;margin-top:12px" hidden></div><div class="foot">${(o.buttons || [{label:'Continue', primary:true, value:true}]).map((b, i) => `<button class="btnx ${b.primary ? 'p' : b.quiet ? 'q' : 's'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
       document.body.appendChild(ov);
       if (o.onMount) o.onMount(ov);
@@ -59,8 +59,8 @@
   async function ask(qs, o){
     qs = qs.map((q, i) => Object.assign({id: (o.prefix || '') + (q.id || q.type + i)}, q, q.id ? {id: (o.prefix || '') + q.id} : {}));
     const flat = expand(qs);
-    const res = await sheet({kick: o.kick, title: o.title, html: (o.intro ? `<p class="muted">${o.intro}</p>` : '') + qs.map(qHTML).join(''), clear: o.clear,
-      onMount: bindScales, buttons: [{label: o.button || 'Continue', primary:true, value:true}],
+    const res = await sheet({kick: o.kick, title: o.title, html: (o.intro ? `<p class="muted">${o.intro}</p>` : '') + qs.map(qHTML).join(''), clear: o.clear, side: o.side,
+      onMount: root => { bindScales(root); if (o.onMount) o.onMount(root); }, buttons: [{label: o.button || 'Continue', primary:true, value:true}],
       validate: root => { const miss = flat.filter(q => !q.optional && q.type !== 'text' && !readAnswer(root, q)); return miss.length ? 'Please answer every question (text boxes are optional).' : ''; },
       collect: root => Object.fromEntries(flat.map(q => [q.id, readAnswer(root, q)]))});
     for (const q of flat){
@@ -86,13 +86,14 @@
       const wm = (task.when || '').match(/^It[’']s\s+([^.]*?(?:AM|PM))\.?\s*(.*)$/i);
       const clock = wm ? wm[1] : '', setup = wm ? wm[2] : (task.when || '');
       const secs = Math.round((task.glanceMs || CFG.GLANCE_MS || 5000) / 1000);
-      const limit = task.mode === 'glance' ? `You’ll see the screen for <b>${secs} seconds</b>. Just look — you can’t tap anything. Then we’ll ask what it showed.`
+      const limit = task.mode === 'read' ? `<b>No time limit, and the screen stays visible while you answer.</b> Answer as soon as you can tell what it’s showing. We record how long it takes, so go at your natural pace.`
+        : task.mode === 'glance' ? `You’ll see the screen for <b>${secs} seconds</b>. Just look — you can’t tap anything. Then we’ll ask what it showed.`
         : task.interrupt ? `<b>No time limit.</b> Partway through, a <b>${task.interrupt.seconds || 20}-second</b> interruption will cover the screen. When it ends, look at the register, then tap <b>I’m ready to answer</b>.`
         : `<b>No time limit</b> — take your time. If you get stuck, tap <b>Skip task</b> at the top.`;
       const when = (clock ? `<div class="tclock"><div class="tl">In this task, it’s</div><div class="tv">${esc(clock)}</div></div>` : '') + (setup ? `<p class="muted">${esc(setup)}</p>` : '');
       const brief = when + `<div class="ttask"><div class="tl">Your task</div><div class="tp">${task.prompt}</div></div><div class="tlimit">${limit}</div>`;
       const clockChip = clock ? `<div class="tchip" title="Time in this task">${esc(clock.replace(/^\w+day,\s*/, ''))}</div>` : '';
-      await sheet({kick, title: task.title, html: brief, buttons: [{label: task.mode === 'glance' ? 'Show me the screen' : 'Start task', primary: true, value: true}]});
+      await sheet({kick, title: task.title, html: brief, buttons: [{label: (task.mode === 'glance' || task.mode === 'read') ? 'Show me the screen' : 'Start task', primary: true, value: true}]});
 
       const host = $('#stage'); host.innerHTML = '';
       const m = {clicks:0, misclicks:0, dead:0, backs:0, path:[], first:null, start: performance.now(), reached:false, correct:null, ended:false};
@@ -111,7 +112,7 @@
           optimal_steps: task.optimal || '', extra_steps: task.optimal ? Math.max(0, steps - task.optimal) : ''});
         const proceed = async () => {
           if (task.mode === 'glance'){ const hide = document.createElement('div'); hide.className = 'glance-hide'; hide.textContent = 'Screen hidden'; $('.stagewrap').appendChild(hide); }
-          if (task.questions && task.questions.length) await ask(task.questions, {kick, title: task.qTitle || 'A few quick questions', prefix: task.id + '_'});
+          if (task.questions && task.questions.length && !m.asked) await ask(task.questions, {kick, title: task.qTitle || 'A few quick questions', prefix: task.id + '_'});
           const h = document.querySelector('.glance-hide'); if (h) h.remove();
           player.destroy(); resolve();
         };
@@ -153,12 +154,25 @@
       const stateOpts = task.scenario ? {scenario: task.scenario} : {};
       const start = task.start || (def.startFor ? def.startFor(task.scenario) : def.start);
       Tracker.row('event', {type: 'task_start', screen: start, extra: {scenario: task.scenario || ''}});
-      player = new Player(host, def, {start, stateOpts, onEvent, onScreen, locked: task.mode === 'glance'});
-      if (task.mode === 'glance') player.opts.locked = true;
+      const readMode = task.mode === 'read';
+      const runEl = document.querySelector('.run'); if (runEl) runEl.classList.toggle('reading', readMode);
+      player = new Player(host, def, {start, stateOpts, onEvent, onScreen, locked: task.mode === 'glance' || readMode});
+      if (task.mode === 'glance' || readMode) player.opts.locked = true;
 
       const bar = $('#taskbar');
       const showPrompt = () => sheet({kick, title: task.title, html: brief, buttons:[{label:'Back to the task', primary:true}]});
-      if (task.mode === 'glance'){
+      if (readMode){
+        // The screen stays up; questions sit beside it. Time = from the screen appearing to the first pick and to submitting.
+        bar.innerHTML = `${clockChip}<div class="tk"><div class="n">${kick} · The screen stays visible</div><div class="p">Answer as soon as you can tell</div></div>`;
+        const shown = performance.now();
+        ask(task.questions || [], {kick, title: task.qTitle || 'What is the screen telling you?', prefix: task.id + '_', side: true,
+          onMount: root => { root.addEventListener('change', e => {
+            if (m.first || !e.target.matches('input[type=radio]')) return;
+            m.first = {target: 'answer: ' + e.target.value, hit: true, ms: Math.round(performance.now() - shown)};
+            Tracker.row('event', {type: 'first_answer', screen: player.screenId, extra: {ms: m.first.ms, answer: e.target.value}});
+          }); }
+        }).then(() => { m.asked = true; if (runEl) runEl.classList.remove('reading'); end('answered'); });
+      } else if (task.mode === 'glance'){
         let left = Math.round((task.glanceMs || CFG.GLANCE_MS || 5000) / 1000);
         bar.innerHTML = `${clockChip}<div class="tk"><div class="n">${kick} · Just look, no tapping</div><div class="p">Screen hides in</div></div><div class="cdown" id="cd" aria-live="polite">${left}</div>`;
         const iv = setInterval(() => { left--; const cd = $('#cd'); if (cd) cd.textContent = Math.max(0, left); if (left <= 0){ clearInterval(iv); end('viewed'); } }, 1000);
