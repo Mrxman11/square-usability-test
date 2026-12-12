@@ -143,24 +143,53 @@
       <div class="stack"><div class="btn p" data-act="newSale" data-id="new-sale">New sale</div><div class="btn s" data-dead="print-receipt">Print receipt</div></div></div>`;
   }};
 
+  // Time clock: one screen that follows the shift through T&O time states.
+  // out (before shift, Soon) → on (Now, solid blue) → break (Now, paid break) → past scheduled end (Late, amber) → clocked out.
+  const addMin = (time, m) => { const [, h, mi, ap] = time.match(/(\d+):(\d+) (AM|PM)/); let t = (+h % 12 + (ap === 'PM' ? 12 : 0)) * 60 + +mi + m; const H24 = Math.floor(t / 60) % 24; return `${H24 % 12 || 12}:${String(t % 60).padStart(2,'0')} ${H24 < 12 ? 'AM' : 'PM'}`; };
+  const hms = secs => [Math.floor(secs / 3600), Math.floor(secs % 3600 / 60), secs % 60].map(n => String(n).padStart(2,'0')).join(':');
+  const workedSecs = s => s.clock.baseSecs + (s.clock.status === 'on' ? Math.floor((Date.now() - s.clock.since) / 1000) : 0);
   S.clock = {name:'Time clock', live:true, render: s => {
-    const secs = s.clock.baseSecs + Math.floor((Date.now() - s.clock.since) / 1000);
-    const hh = String(Math.floor(secs / 3600)).padStart(2,'0'), mm = String(Math.floor(secs % 3600 / 60)).padStart(2,'0'), ss = String(secs % 60).padStart(2,'0');
-    const over = Math.max(0, Math.floor((secs - s.clock.schedSecs) / 60));
-    return statusBar(s) + `<div class="hdr"><div class="side"><div class="circ" data-act="closeClock" data-id="clock-close">${Icon('close',24)}</div></div><div class="ttl t-medium">${USER.name}</div><div class="side"></div></div>
-      <div class="center"><div class="hcard" style="background:var(--late-bg)"><div class="avatar t-heading c-sec">${USER.initials}</div>
-        <div class="t-display" style="font-variant-numeric:tabular-nums">${hh}:${mm}:${ss}</div>
-        <div class="row" style="gap:8px">${Icon('clock',18,'var(--late-fg)')}${sp('PAST SCHEDULED END  ·  +' + over + ' MIN','label','late')}</div>
-        <div class="pbar"><i style="flex:1;background:var(--past-bar);border-radius:999px 0 0 999px"></i><i style="width:28px;background:var(--late-bar);border-radius:0 999px 999px 0"></i></div>
-        <div class="times">${sp('In 6:56 AM','caption','sec')}${sp('Scheduled end 3:00 PM','caption','sec')}</div></div>
-        <div class="t-body" data-dead="add-notes" style="text-decoration:underline">Add notes</div>
-        <div class="acts2" style="padding-top:8px"><div class="btn s" data-dead="take-a-break">Take a break</div><div class="btn p" data-act="endShift" data-id="end-shift">End shift</div></div></div>`;
+    const c = s.clock, head = statusBar(s) + `<div class="hdr"><div class="side"><div class="circ" data-act="closeClock" data-id="clock-close">${Icon('close',24)}</div></div><div class="ttl t-medium">${USER.name}</div><div class="side"></div></div>`;
+    const card = (bg, ink, inner) => `<div class="hcard" style="background:var(--${bg})"><div class="avatar t-heading c-sec">${USER.initials}</div>${inner}</div>`;
+    const status = (ic, color, txt) => `<div class="row" style="gap:8px">${Icon(ic,18,`var(--${color === 'inv' ? 'inv' : color + '-fg'})`)}${sp(txt,'label',color)}</div>`;
+    let hero, acts, note = '';
+    if (c.status === 'out'){
+      hero = card('soon-bg','ink', `<div class="t-display">7:00 AM</div>${status('clock','soon','STARTS IN 4 MIN  ·  CLOCK IN IS OPEN')}${t('Scheduled 7:00 AM – 3:00 PM · Cashier/Barista','caption','sec')}`);
+      acts = `<div class="btn p" data-act="clockIn" data-id="clock-in">Clock in</div>`;
+    } else if (c.status === 'break'){
+      const b = Math.floor((Date.now() - c.breakSince) / 1000), left = Math.max(0, 15 * 60 - b);
+      hero = card('now-bg','ink', `<div class="t-display" style="font-variant-numeric:tabular-nums">${hms(b).slice(3)}</div>${status('cup','now','ON PAID BREAK  ·  ' + Math.ceil(left / 60) + ' MIN LEFT')}${t('Started ' + c.breakLabel + ' · back by ' + c.backBy,'caption','sec')}`);
+      acts = `<div class="btn p" data-act="endBreak" data-id="end-break">End break</div>`;
+    } else {
+      const secs = workedSecs(s), over = Math.floor((secs - c.schedSecs) / 60), left = Math.ceil((c.schedSecs - secs) / 60);
+      const late = secs > c.schedSecs;
+      const pct = Math.min(100, secs / c.schedSecs * 100);
+      if (late){
+        hero = card('late-bg','ink', `<div class="t-display" style="font-variant-numeric:tabular-nums">${hms(secs)}</div>${status('clock','late','PAST SCHEDULED END  ·  +' + over + ' MIN')}
+          <div class="pbar"><i style="flex:1;background:var(--past-bar);border-radius:999px 0 0 999px"></i><i style="width:28px;background:var(--late-bar);border-radius:0 999px 999px 0"></i></div>
+          <div class="times">${sp('In 6:56 AM','caption','sec')}${sp('Scheduled end 3:00 PM','caption','sec')}</div>`);
+        note = `<div class="note" style="background:var(--late-bg)">${Icon('clock',18,'var(--late-fg)')}${t('Extra time needs Alex’s OK. Clock out when you’re done.','caption','late')}</div>`;
+      } else {
+        hero = `<div class="hcard" style="background:var(--now-solid)"><div class="avatar t-heading" style="background:rgba(255,255,255,.18);color:#fff">${USER.initials}</div>
+          <div class="t-display c-inv" style="font-variant-numeric:tabular-nums">${hms(secs)}</div>${status('clock','inv', left <= 5 ? 'ENDS IN ' + left + ' MIN' : 'ON SHIFT NOW')}
+          <div class="pbar"><i style="width:${pct}%;background:#fff;border-radius:999px"></i><i style="flex:1;background:rgba(255,255,255,.35);border-radius:999px"></i></div>
+          <div class="times">${sp('In 6:56 AM','caption','inv')}${sp('Scheduled end 3:00 PM','caption','inv')}</div></div>`;
+        if (c.justIn) note = `<div class="note" style="background:var(--surface)">${Icon('checkCircle',18,'var(--done-icon)')}${t('Clocked in at 6:56 AM at Register 1. It shows on your phone too.','caption','done')}</div>`;
+        else if (c.breakDone) note = `<div class="note" style="background:var(--surface)">${Icon('checkCircle',18,'var(--done-icon)')}${t('Break done · ' + c.breakDone,'caption','done')}</div>`;
+        else if (c.breakDue) note = `<div class="note" style="background:var(--soon-bg)">${Icon('cup',18,'var(--soon-fg)')}${t('Paid break · 15 min · due around 11:00 AM','caption','soon')}</div>`;
+      }
+      acts = (c.breakTaken ? '' : `<div class="btn s" data-act="takeBreak" data-id="take-a-break">Take a break</div>`) + `<div class="btn p" data-act="endShift" data-id="end-shift">End shift</div>`;
+      if (c.justIn) acts = `<div class="btn s" data-act="continueRegister" data-id="continue-register">Continue to Square Register</div>`;
+    }
+    return head + `<div class="center">${hero}${note}
+        ${c.status === 'out' ? '' : '<div class="t-body" data-dead="add-notes" style="text-decoration:underline">Add notes</div>'}
+        <div class="acts2" style="padding-top:8px">${acts}</div></div>`;
   }};
 
   S.clockedout = {name:'Clocked out', render: s => statusBar(s) + `<div class="hdr"><div class="side"><div class="circ" data-act="closeClock" data-id="clockedout-close">${Icon('close',24)}</div></div><div class="ttl t-medium">${USER.name}</div><div class="side r"><div class="pill s" data-dead="view-time-clock-2">View time clock</div></div></div>
     <div class="center" style="gap:16px"><div class="ok">${Icon('check',36,'var(--ink)')}</div>
     <div class="col" style="align-items:center;gap:4px">${t('CLOCKED OUT  ·  JUST NOW','label','done')}${t('You’re clocked out, ' + USER.first + '!','title','ink')}${t('Tue, Sep 29','body','sec')}</div>
-    <div class="summ"><div class="r">${['SHIFT','CLOCKED IN','CLOCKED OUT','PAID HOURS'].map(x => sp(x,'label','sec')).join('')}</div><div class="r">${['Cashier/Barista','6:56 AM', s.clock.outAt, s.clock.paidHours].map(x => sp(x,'caption','ink')).join('')}</div></div>
+    <div class="summ"><div class="r">${['SHIFT','CLOCKED IN','CLOCKED OUT','PAID HOURS'].map(x => sp(x,'label','sec')).join('')}</div><div class="r">${['Cashier/Barista', s.clock.inLabel || '6:56 AM', s.clock.outAt, s.clock.paidHours].map(x => sp(x,'caption','ink')).join('')}</div></div>
     ${s.clock.lateMin ? `<div class="note" style="background:var(--late-bg)">${Icon('clock',18,'var(--late-fg)')}${t(s.clock.lateMin + ' min past your scheduled end. Alex will be asked to approve it.','caption','late')}</div>` : ''}
     <div class="stack" style="padding-top:4px"><div class="btn p" data-act="continueRegister" data-id="continue-register">Continue to Square Register</div><div class="btn s" data-dead="print-summary">Print summary</div></div></div>`};
 
@@ -197,24 +226,35 @@
     closePay(s){ s.pay.status = 'waiting'; return 'register'; },
     cash(s, c){ const z = sums(s.cart); if (+c < z.total) return; s.pay.status = 'paid'; s.pay.method = 'cash'; s.pay.tendered = +c; return 'paid'; },
     newSale(s){ s.cart = {items:[], startedAt:null, fulfillment:'For Here', ticket:''}; s.pay = {status:'waiting'}; return 'register'; },
-    closeClock(){ return 'login'; },
-    endShift(s){ const secs = s.clock.baseSecs + Math.floor((Date.now() - s.clock.since) / 1000); const over = Math.max(0, Math.round((secs - s.clock.schedSecs) / 60));
+    closeClock(s){ if (s.clock) s.clock.justIn = false; return 'login'; },
+    clockIn(s, _, ctx){ Object.assign(s.clock, {status:'on', baseSecs:0, since:Date.now(), justIn:true, inLabel:'6:56 AM'}); ctx.emit('system', {what:'clocked_in'}); },
+    takeBreak(s, _, ctx){ s.clock.baseSecs = workedSecs(s); s.clock.status = 'break'; s.clock.breakSince = Date.now(); s.clock.breakLabel = s.clock.breakLabel || s.time; s.clock.backBy = s.clock.backBy || addMin(s.time, 15); s.clock.breakDue = false; ctx.emit('system', {what:'break_start'}); },
+    endBreak(s, _, ctx){ s.clock.status = 'on'; s.clock.since = Date.now(); s.clock.breakTaken = true; s.clock.breakDone = s.clock.breakLabel + ' · ' + Math.max(1, Math.round((Date.now() - s.clock.breakSince) / 60000)) + ' min'; ctx.emit('system', {what:'break_end'}); },
+    endShift(s){ const secs = workedSecs(s); s.clock.status = 'done'; const over = Math.max(0, Math.round((secs - s.clock.schedSecs) / 60));
       s.clock.lateMin = over; s.clock.outAt = s.clock.outLabel; s.clock.paidHours = (secs / 3600).toFixed(2) + ' hrs'; return 'clockedout'; },
-    continueRegister(){ return 'login'; }
+    continueRegister(s){ if (s.clock) s.clock.justIn = false; return 'login'; }
   };
 
   // ---------- Scenarios ----------
+  // Each scenario sets the clock to a moment on Tue, Sep 29 (shift 7:00 AM – 3:00 PM, John clocked in at 6:56 AM).
+  const H = (h, m) => h * 3600 + m * 60, SCHED = H(8, 4);
   function initState(o){
     const sc = (o && o.scenario) || 'checkout';
     const s = {scenario: sc, time:'9:47 AM', passcode:'', mode:'register', selLine:null, sheet:null,
       cart:{items:[], startedAt:null, fulfillment:'For Here', ticket:''}, pay:{status:'waiting', declineNext:false},
-      clock:{baseSecs: 8*3600 + 16*60, schedSecs: 8*3600 + 4*60, since: Date.now(), outLabel:'3:12 PM'}};
-    if (sc === 'interrupt'){ s.time = '10:20 AM'; s.cart.items = [makeLine('Drip Coffee','12 oz','Oat',1)]; s.cart.startedAt = Date.now() - 42000; }
-    if (sc === 'declined'){ s.time = '10:31 AM'; s.cart.items = [makeLine('Latte','12 oz','Oat',1), makeLine('Croissant')]; s.cart.startedAt = Date.now() - 95000; s.pay.declineNext = true; }
-    if (sc === 'clockout'){ s.time = '3:12 PM'; }
+      clock:{status:'on', baseSecs: H(2, 51), schedSecs: SCHED, since: Date.now(), outLabel:'3:12 PM', inLabel:'6:56 AM'}};
+    const at = (time, worked, extra) => { s.time = time; s.clock.baseSecs = worked; Object.assign(s.clock, extra || {}); };
+    if (sc === 'clockin')   { at('6:56 AM', 0, {status:'out'}); s.mode = 'clock'; }
+    if (sc === 'onshift')   at('10:58 AM', H(4, 2), {breakDue:true, outLabel:'10:58 AM'});
+    if (sc === 'onbreak')   at('11:02 AM', H(4, 2), {status:'break', breakSince: Date.now() - 4 * 60000, breakLabel:'10:58 AM', backBy:'11:13 AM'});
+    if (sc === 'endsoon')   at('2:58 PM', H(8, 2), {breakTaken:true, breakDone:'10:58 AM · 15 min', outLabel:'2:58 PM'});
+    if (sc === 'clockout')  at('3:12 PM', H(8, 16), {breakTaken:true});
+    if (sc === 'interrupt'){ at('10:20 AM', H(3, 24)); s.cart.items = [makeLine('Drip Coffee','12 oz','Oat',1)]; s.cart.startedAt = Date.now() - 42000; }
+    if (sc === 'declined' || sc === 'approved'){ at('10:31 AM', H(3, 35)); s.cart.items = [makeLine('Latte','12 oz','Oat',1), makeLine('Croissant')]; s.cart.startedAt = Date.now() - 95000; s.pay.declineNext = sc === 'declined'; }
+    if (sc === 'bigorder'){ at('12:05 PM', H(5, 9)); s.cart.items = [makeLine('Latte','16 oz','Oat',2), makeLine('Drip Coffee','12 oz','Whole Milk',1), makeLine('Croissant'), makeLine('Croissant')]; s.cart.startedAt = Date.now() - 150000; }
     return s;
   }
-  const START = {checkout:'login', interrupt:'register', declined:'payment', clockout:'login'};
+  const START = {checkout:'login', clockin:'login', onshift:'login', onbreak:'clock', endsoon:'login', clockout:'login', interrupt:'register', declined:'payment', approved:'payment', bigorder:'register'};
 
   Proto.register('pos', {
     name: 'Square Register (POS)',
@@ -227,7 +267,22 @@
     actions: A,
     initState,
     startFor: sc => START[sc] || 'login',
-    scenarios: {checkout:'Log in and ring up an order (9:47 AM)', interrupt:'Sale in progress, then interrupted (10:20 AM)', declined:'Card gets declined (10:31 AM)', clockout:'Clock out after the shift (3:12 PM)'},
+    scenarios: {checkout:'Log in and ring up an order (9:47 AM)', interrupt:'Sale in progress, then interrupted (10:20 AM)', declined:'Card gets declined (10:31 AM)', clockout:'Clock out after the shift (3:12 PM)',
+      clockin:'Clock in before the shift (6:56 AM)', onshift:'On shift, break due (10:58 AM)', onbreak:'On a paid break (11:02 AM)', endsoon:'Shift ends in 2 min (2:58 PM)', approved:'Card is approved (10:31 AM)', bigorder:'Lunch rush, big order (12:05 PM)'},
+    freeRoam: [
+      {group:'Shift and time clock', items:[
+        {scenario:'clockin',  title:'Shift coming up: clock in', time:'Tue 6:56 AM', desc:'Enter any 4-digit passcode, then clock in at the register (soon, light blue).'},
+        {scenario:'onshift',  title:'On an active shift', time:'Tue 10:58 AM', desc:'Open View time clock: on shift (solid blue), break due. Take a break.'},
+        {scenario:'onbreak',  title:'On a paid break', time:'Tue 11:02 AM', desc:'Break timer running. End your break.'},
+        {scenario:'endsoon',  title:'Shift ending', time:'Tue 2:58 PM', desc:'Ends in 2 min. End your shift on time.'},
+        {scenario:'clockout', title:'Running late: clock out', time:'Tue 3:12 PM', desc:'Past scheduled end (amber). End shift; Alex approves the extra time.'}]},
+      {group:'Sales and payments', items:[
+        {scenario:'checkout',  title:'Ring up an order', time:'Tue 9:47 AM', desc:'Log in, add items with sizes and milk, take payment.'},
+        {scenario:'bigorder',  title:'Lunch rush, big order', time:'Tue 12:05 PM', desc:'A 4-item sale in progress. Edit it and charge.'},
+        {scenario:'interrupt', title:'Sale in progress', time:'Tue 10:20 AM', desc:'Your open sale (solid outline) with its timer.'},
+        {scenario:'approved',  title:'Card payment approved', time:'Tue 10:31 AM', desc:'Reader waiting, then the card goes through.'},
+        {scenario:'declined',  title:'Card declined', time:'Tue 10:31 AM', desc:'The card is declined (red). Pay another way.'}]}
+    ],
     // Example state used by the gallery and the results heatmaps
     galleryState(id){
       const s = initState({scenario: id === 'payment' ? 'declined' : id === 'clock' || id === 'clockedout' ? 'clockout' : 'interrupt'});

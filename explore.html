@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free roam</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/tokens.css">
+<link rel="stylesheet" href="core/site.css">
+<script src="core/icons.js"></script>
+<script src="core/engine.js"></script>
+<script src="prototypes/registry.js"></script>
+<style>
+  /* Free roam: pick an app and a scenario, then click around. Nothing is recorded. */
+  html, body { height: 100%; }
+  body.site { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .roam { flex: 1; display: grid; grid-template-columns: 340px 1fr; grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; }
+  .roam aside { border-right: 1px solid #e6e8ec; background: #fff; overflow: auto; padding: 20px 16px 32px; }
+  .roam .apps { display: flex; gap: 8px; margin-bottom: 16px; }
+  .roam .apps button { flex: 1; font: 600 14px/20px Inter, sans-serif; padding: 10px 12px; border-radius: 12px; border: 1px solid #d5d8dd; background: #fff; color: #1a1a1a; cursor: pointer; }
+  .roam .apps button.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .roam .grp { font: 600 12px/16px Inter, sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #5c6068; margin: 20px 4px 8px; }
+  .roam .sc { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-family: Inter, sans-serif; color: #1a1a1a; }
+  .roam .sc:hover { background: #f4f5f7; }
+  .roam .sc.on { background: #f4f5f7; border-color: #1a1a1a; }
+  .roam .sc .t { display: flex; justify-content: space-between; gap: 8px; font: 600 15px/20px Inter, sans-serif; }
+  .roam .sc .tm { font: 500 12px/20px Inter, sans-serif; color: #5c6068; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .roam .sc .d { font: 400 13px/18px Inter, sans-serif; color: #5c6068; margin-top: 2px; }
+  .roam main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #f4f5f7; }
+  .roam .rbar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #e6e8ec; background: #fff; }
+  .roam .rbar .clock { padding: 6px 12px; border-radius: 10px; background: #1a1a1a; color: #fff; font: 700 15px/20px Inter, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .roam .rbar .ttl { font: 700 17px/22px Inter, sans-serif; }
+  .roam .rbar .sub { font: 400 13px/18px Inter, sans-serif; color: #5c6068; }
+  .roam .rbar .grow { flex: 1; min-width: 0; }
+  .roam .stage { flex: 1; position: relative; min-height: 0; }
+  .roam .stage .host { position: absolute; inset: 20px; display: flex; align-items: center; justify-content: center; }
+  .roam .note { font: 400 12px/16px Inter, sans-serif; color: #5c6068; margin: 24px 4px 0; }
+  @media (max-width: 860px) {
+    body.site { height: auto; overflow: auto; }
+    .roam { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: visible; }
+    .roam aside { border-right: 0; border-bottom: 1px solid #e6e8ec; max-height: 42vh; }
+    .roam .stage { min-height: 70vh; }
+  }
+</style>
+</head>
+<body class="site">
+<header class="site-top"><a href="index.html" class="brand">Usability tests</a><span class="crumb">Free roam</span><span style="flex:1"></span><a class="chip" href="gallery.html">Screen gallery</a></header>
+<div class="roam">
+  <aside>
+    <div class="apps" id="apps"></div>
+    <div id="list"></div>
+    <p class="note">Free roam isn’t a test: nothing you do here is recorded. Parts of the app that aren’t built show a “not available” note.</p>
+  </aside>
+  <main>
+    <div class="rbar"><div class="clock" id="clock"></div><div class="grow"><div class="ttl" id="title"></div><div class="sub" id="desc"></div></div><button class="btnx s" id="restart">Restart scenario</button></div>
+    <div class="stage"><div class="host" id="host"></div></div>
+  </main>
+</div>
+<script>
+{
+  const APPS = [{id:'teams', label:'Square Team app'}, {id:'pos', label:'Square Register'}];
+  const params = new URLSearchParams(location.search);
+  let app = APPS.some(a => a.id === params.get('app')) ? params.get('app') : 'teams';
+  let pick = params.get('sc');
+  let player = null, def = null;
+  const $ = id => document.getElementById(id);
+  const keyOf = it => it.scenario || it.start;
+
+  function drawApps(){
+    $('apps').innerHTML = APPS.map(a => `<button data-app="${a.id}" class="${a.id === app ? 'on' : ''}">${a.label}</button>`).join('');
+    $('apps').querySelectorAll('button').forEach(b => b.onclick = () => { app = b.dataset.app; pick = null; load(); });
+  }
+  function drawList(){
+    $('list').innerHTML = def.freeRoam.map(g => `<div class="grp">${g.group}</div>` + g.items.map(it =>
+      `<button class="sc ${keyOf(it) === pick ? 'on' : ''}" data-k="${keyOf(it)}"><div class="t"><span>${it.title}</span><span class="tm">${it.time}</span></div><div class="d">${it.desc}</div></button>`).join('')).join('');
+    $('list').querySelectorAll('.sc').forEach(b => b.onclick = () => { pick = b.dataset.k; start(); });
+  }
+  function start(){
+    const items = def.freeRoam.flatMap(g => g.items);
+    const it = items.find(x => keyOf(x) === pick) || items[0];
+    pick = keyOf(it);
+    if (player) { player.destroy(); player = null; }
+    $('host').innerHTML = '';
+    const opts = {onEvent: () => {}};
+    if (it.scenario){ opts.stateOpts = {scenario: it.scenario}; opts.start = def.startFor ? def.startFor(it.scenario) : def.start; }
+    else opts.start = it.start;
+    player = new Player($('host'), def, opts);
+    $('clock').textContent = it.time; $('title').textContent = it.title; $('desc').textContent = it.desc;
+    history.replaceState(null, '', `?app=${app}&sc=${encodeURIComponent(pick)}`);
+    drawList();
+  }
+  async function load(){
+    drawApps();
+    def = await loadPrototype(app);
+    start();
+  }
+  $('restart').onclick = start;
+  load();
+}
+</script>
+</body>
+</html>

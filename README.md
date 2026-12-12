@@ -125,3 +125,8 @@ fonts/          Inter and DM Sans (self-hosted)
 
 ### "Not available" note
 Tapping something the prototype doesn't include (anything marked `data-dead`) shows a short note at the bottom of the screen for 2 seconds: "This feature isn't available right now." The tap still counts as a dead click in the data. Set `unavailable: false` in a prototype's definition to turn it off, change `bottom`/`ms` there, or list ids in `skip` for designed disabled states (e.g. the disabled Clock in button) and already-selected items.
+
+### Free roam (explore.html)
+A page for clicking around both apps without being tested: nothing is recorded. Pick **Square Team app** or **Square Register**, then a scenario (a moment of the shift, a schedule change, a sale or payment). **Restart scenario** resets it; links like `explore.html?app=pos&sc=declined` open a scenario directly.
+
+The scenario lists live in each prototype's definition as `freeRoam` (Team app: `start` = a screen id; Register: `scenario` = an `initState` scenario). Add an entry there to add a scenario. The register time clock now follows the whole shift: before shift (clock in), on shift, paid break, ending soon, past scheduled end, clocked out.

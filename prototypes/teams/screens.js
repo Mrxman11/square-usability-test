@@ -240,6 +240,32 @@
     start: HUB,
     screens: S,
     // Starting points, same as the Figma prototype's flow list
+    // Free roam (explore.html): pick a moment of the day or a place in the app and click around freely.
+    freeRoam: [
+      {group:'Moments of the shift (Home)', items:[
+        {start:'A',  title:'Night before', time:'Mon 8:00 PM', desc:'Next shift tomorrow at 7:00 AM (planned, lavender).'},
+        {start:'B',  title:'Shift coming up', time:'Tue 6:15 AM', desc:'Starts in 45 min, clock-in not open yet (soon, light blue).'},
+        {start:'C',  title:'Ready to clock in', time:'Tue 6:56 AM', desc:'Clock-in is open. Clock in and see the confirmation.'},
+        {start:'D',  title:'On an active shift', time:'Tue 10:58 AM', desc:'On shift now (solid blue), paid break due. Start your break.'},
+        {start:'E',  title:'On a paid break', time:'Tue 11:02 AM', desc:'Break timer running. End your break.'},
+        {start:'D2', title:'Back from break', time:'Tue 11:13 AM', desc:'Break done, shift continues.'},
+        {start:'F',  title:'Shift ending', time:'Tue 2:58 PM', desc:'Ends in 2 min. Clock out on time.'},
+        {start:'G',  title:'Running late', time:'Tue 3:12 PM', desc:'Past scheduled end (amber). Clock out; Alex approves the extra 12 min.'},
+        {start:'F3', title:'Just clocked out', time:'Tue 2:58 PM', desc:'Shift done (green), earnings updated.'}]},
+      {group:'Schedule and shift changes', items:[
+        {start:'S-Tue', title:'This week’s schedule', time:'Tue 6:15 AM', desc:'Scroll the week; the day highlight follows.'},
+        {start:'IN',  title:'Inbox', time:'Tue 6:15 AM', desc:'An open shift and a changed shift from Alex.'},
+        {start:'OS1', title:'Open shift to pick up', time:'Tue 6:15 AM', desc:'Thursday 4–10 PM, dashed outline. Claim it.'},
+        {start:'OS2', title:'Shift you requested', time:'Tue 6:16 AM', desc:'Waiting for Alex to approve.'},
+        {start:'CH',  title:'Your shift was changed', time:'Tue 6:15 AM', desc:'Friday moved to 12:00–6:00 PM by Alex.'},
+        {start:'SD-Sat', title:'Give away a shift', time:'Tue 6:15 AM', desc:'Saturday’s details, with Give away shift.'},
+        {start:'GA2', title:'Shift being given away', time:'Tue 6:17 AM', desc:'Still yours until Alex approves a teammate.'}]},
+      {group:'Tabs and pay', items:[
+        {start:'ME', title:'Me', time:'Tue 6:15 AM', desc:'Your shifts, shift actions and this week.'},
+        {start:'TM', title:'Team', time:'Tue 6:15 AM', desc:'Who’s working today and who’s on the team.'},
+        {start:'MO', title:'More', time:'Tue 6:15 AM', desc:'Inbox, earnings, settings.'},
+        {start:'ER', title:'Earnings', time:'Tue 6:15 AM', desc:'This week by shift.'}]}
+    ],
     startingPoints: {A:'Night before (Mon 8:00 PM)', B:'Before shift (Tue 6:15 AM)', C:'Ready to clock in (6:56 AM)', D:'On shift, break due (10:58 AM)', E:'On break (11:02 AM)', F:'Time to clock out (2:58 PM)', G:'Past scheduled end (3:12 PM)'}
   });
 })();
